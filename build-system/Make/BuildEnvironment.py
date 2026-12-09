@@ -158,9 +158,16 @@ class BuildEnvironmentVersions:
             if configuration_dict['bazel'] is None:
                 raise Exception('Missing bazel version in {}'.format(configuration_path))
             else:
-                bazel_version, bazel_version_sha256 = configuration_dict['bazel'].split(':')
+                bazel_parts = configuration_dict['bazel'].split(':')
+                bazel_version = bazel_parts[0]
+                bazel_version_sha256 = bazel_parts[1]
+                # Telegram Russia Edition: the pinned checksum is the darwin-arm64 asset. Intel runners
+                # download a different binary, so allow a per-architecture checksum as an optional third
+                # component (`version:arm64sha256:x86_64sha256`).
+                bazel_version_sha256_x86_64 = bazel_parts[2] if len(bazel_parts) > 2 else None
                 self.bazel_version = bazel_version
                 self.bazel_version_sha256 = bazel_version_sha256
+                self.bazel_version_sha256_x86_64 = bazel_version_sha256_x86_64
             if configuration_dict['xcode'] is None:
                 raise Exception('Missing xcode version in {}'.format(configuration_path))
             else:

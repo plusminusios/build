@@ -37,8 +37,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo xcode-select -s /Applications/Xcode_16.4.app
+          # The pinned SDK in versions.json is newer than any image default: take the newest Xcode the
+          # runner has (26.x/27.x provide the iOS 26 SDK the sources need).
+          echo "Available:"
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          CANDIDATE="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "${CANDIDATE}" ]; then CANDIDATE="/Applications/Xcode.app"; fi
+          echo "Selecting ${CANDIDATE}"
+          sudo xcode-select -s "${CANDIDATE}"
           xcodebuild -version
+          xcodebuild -showsdks | head -20
 
       - name: Write build configuration
         shell: bash
