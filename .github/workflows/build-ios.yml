@@ -11,7 +11,7 @@ jobs:
   build:
     name: Telegram Russia Edition (unsigned)
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 350
 
     steps:
       - name: Checkout
@@ -19,6 +19,14 @@ jobs:
         with:
           fetch-depth: 1
           submodules: false
+
+      - name: Checkout submodules
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule sync --recursive
+          git submodule update --init --recursive
 
       - name: Join split large files
         shell: bash
