@@ -1,0 +1,129 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Telegram Russia Edition (unsigned)
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: false
+
+      - name: Join split large files
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Files over 90 MB are committed as <name>.gz.part-* and reassembled here.
+          shopt -s nullglob
+          for first in $(find . -name '*.gz.part-aa' -not -path './.git/*'); do
+            target="${first%.gz.part-aa}"
+            echo "Joining ${target}"
+            cat "${target}".gz.part-* | gunzip > "${target}"
+            rm -f "${target}".gz.part-*
+          done
+
+      - name: Select Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode_16.4.app
+          xcodebuild -version
+
+      - name: Write build configuration
+        shell: bash
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          set -euo pipefail
+          API_ID="${TELEGRAM_API_ID:-0}"
+          API_HASH="${TELEGRAM_API_HASH:-00000000000000000000000000000000}"
+          cat > build-system/ci-configuration.json <<JSON
+          {
+            "bundle_id": "ru.telegramrussia.Telegram",
+            "api_id": "${API_ID}",
+            "api_hash": "${API_HASH}",
+            "team_id": "0000000000",
+            "is_internal_build": "true",
+            "is_appstore_build": "false",
+            "appstore_id": "0",
+            "app_specific_url_scheme": "tg",
+            "premium_iap_product_id": "",
+            "enable_siri": false,
+            "enable_icloud": false
+          }
+          JSON
+
+      - name: Restore Bazel cache
+        id: bazel-cache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/bazel
+            build-input
+          key: bazel-${{ runner.os }}-${{ hashFiles('MODULE.bazel.lock', 'versions.json') }}
+          restore-keys: |
+            bazel-${{ runner.os }}-
+
+      - name: Build unsigned app
+        shell: bash
+        env:
+          CODE_SIGNING_ALLOWED: "NO"
+          CODE_SIGNING_REQUIRED: "NO"
+          CODE_SIGN_IDENTITY: ""
+          DEVELOPMENT_TEAM: ""
+        run: |
+          set -euo pipefail
+          mkdir -p build/artifacts
+          python3 build-system/Make/Make.py \
+            --overrideXcodeVersion \
+            build \
+            --buildNumber "${GITHUB_RUN_NUMBER}" \
+            --configurationPath build-system/ci-configuration.json \
+            --codesigningInformationPath build-system/fake-codesigning \
+            --configuration release_arm64 \
+            --outputBuildArtifactsPath "$(pwd)/build/artifacts"
+
+      - name: Save Bazel cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/bazel
+            build-input
+          key: ${{ steps.bazel-cache-restore.outputs.cache-primary-key }}
+
+      - name: Package unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/Payload
+          rm -rf build/Payload/Telegram.app
+          unzip -q -o build/artifacts/Telegram.ipa -d build/ipa
+          cp -R build/ipa/Payload/Telegram.app build/Payload/Telegram.app
+          rm -rf build/Payload/Telegram.app/_CodeSignature
+          rm -f build/Payload/Telegram.app/embedded.mobileprovision
+          find build/Payload/Telegram.app -name '*.dylib' -print0 | xargs -0 -I{} /usr/bin/codesign --remove-signature {} 2>/dev/null || true
+          cd build
+          rm -f Telegram-Russia-Edition-unsigned.ipa
+          zip -qry Telegram-Russia-Edition-unsigned.ipa Payload
+          ls -lh Telegram-Russia-Edition-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Telegram-Russia-Edition-unsigned
+          path: build/*-unsigned.ipa
+          archive: false
+          retention-days: 14

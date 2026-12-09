@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="21507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES">
+    <device id="ipad12_9" orientation="landscape" layout="fullscreen" appearance="dark"/>
+    <dependencies>
+        <deployment version="4096" identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="21505"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <view contentMode="scaleToFill" id="O8c-13-3vw">
+            <rect key="frame" x="0.0" y="0.0" width="1366" height="1024"/>
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+            <subviews>
+                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="TELEGRAM" textAlignment="center" lineBreakMode="tailTruncation" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="tlg-01-txt">
+                    <rect key="frame" x="533" y="452" width="300" height="37"/>
+                    <fontDescription key="fontDescription" type="system" weight="bold" pointSize="30"/>
+                    <color key="textColor" red="0.8313725490196079" green="0.6862745098039216" blue="0.21568627450980393" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    <nil key="highlightedColor"/>
+                </label>
+                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="RUSSIA EDITION" textAlignment="center" lineBreakMode="tailTruncation" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="tlg-02-txt">
+                    <rect key="frame" x="543" y="497" width="280" height="20"/>
+                    <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="16"/>
+                    <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                    <nil key="highlightedColor"/>
+                </label>
+                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="tlg-03-wht">
+                    <rect key="frame" x="583" y="541" width="200" height="5"/>
+                    <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                </view>
+                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="tlg-04-blu">
+                    <rect key="frame" x="583" y="546" width="200" height="5"/>
+                    <color key="backgroundColor" red="0.0" green="0.2235294117647059" blue="0.6509803921568628" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                </view>
+                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="tlg-05-red">
+                    <rect key="frame" x="583" y="551" width="200" height="5"/>
+                    <color key="backgroundColor" red="0.8352941176470589" green="0.16862745098039217" blue="0.11764705882352941" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                </view>
+            </subviews>
+            <color key="backgroundColor" red="0.0784313725490196" green="0.08627450980392157" blue="0.12156862745098039" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <constraints>
+                <constraint firstItem="tlg-01-txt" firstAttribute="centerX" secondItem="O8c-13-3vw" secondAttribute="centerX" id="con-01-cx"/>
+                <constraint firstItem="tlg-01-txt" firstAttribute="centerY" secondItem="O8c-13-3vw" secondAttribute="centerY" constant="-16" id="con-02-cy"/>
+                <constraint firstItem="tlg-01-txt" firstAttribute="width" constant="300" id="con-03-w"/>
+                <constraint firstItem="tlg-02-txt" firstAttribute="centerX" secondItem="O8c-13-3vw" secondAttribute="centerX" id="con-04-cx"/>
+                <constraint firstItem="tlg-02-txt" firstAttribute="top" secondItem="tlg-01-txt" secondAttribute="bottom" constant="8" id="con-05-top"/>
+                <constraint firstItem="tlg-02-txt" firstAttribute="width" constant="280" id="con-06-w"/>
+                <constraint firstItem="tlg-03-wht" firstAttribute="centerX" secondItem="O8c-13-3vw" secondAttribute="centerX" id="con-07-cx"/>
+                <constraint firstItem="tlg-03-wht" firstAttribute="top" secondItem="tlg-02-txt" secondAttribute="bottom" constant="24" id="con-08-top"/>
+                <constraint firstItem="tlg-03-wht" firstAttribute="width" constant="200" id="con-09-w"/>
+                <constraint firstItem="tlg-03-wht" firstAttribute="height" constant="5" id="con-10-h"/>
+                <constraint firstItem="tlg-04-blu" firstAttribute="centerX" secondItem="O8c-13-3vw" secondAttribute="centerX" id="con-11-cx"/>
+                <constraint firstItem="tlg-04-blu" firstAttribute="top" secondItem="tlg-03-wht" secondAttribute="bottom" id="con-12-top"/>
+                <constraint firstItem="tlg-04-blu" firstAttribute="width" constant="200" id="con-13-w"/>
+                <constraint firstItem="tlg-04-blu" firstAttribute="height" constant="5" id="con-14-h"/>
+                <constraint firstItem="tlg-05-red" firstAttribute="centerX" secondItem="O8c-13-3vw" secondAttribute="centerX" id="con-15-cx"/>
+                <constraint firstItem="tlg-05-red" firstAttribute="top" secondItem="tlg-04-blu" secondAttribute="bottom" id="con-16-top"/>
+                <constraint firstItem="tlg-05-red" firstAttribute="width" constant="200" id="con-17-w"/>
+                <constraint firstItem="tlg-05-red" firstAttribute="height" constant="5" id="con-18-h"/>
+            </constraints>
+            <point key="canvasLocation" x="139" y="117"/>
+        </view>
+    </objects>
+</document>
