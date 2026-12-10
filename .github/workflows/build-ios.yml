@@ -86,9 +86,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
+            ~/Library/Caches/bazel
             ~/.cache/bazel
+            ~/.cache/bazel-disk
             build-input
-          key: bazel-${{ runner.os }}-${{ hashFiles('MODULE.bazel.lock', 'versions.json') }}
+          key: bazel-${{ runner.os }}-${{ hashFiles('MODULE.bazel.lock', 'versions.json', '.bazelrc', 'build-system/Make/**') }}
           restore-keys: |
             bazel-${{ runner.os }}-
 
@@ -102,21 +104,27 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/artifacts
+          # Fast device build: debug_arm64 has no WMO, no Rust fat LTO and no dSYM generation.
+          # The watch app is not embedded (no --embedWatchApp), so watchkitapp is not built.
           python3 build-system/Make/Make.py \
             --overrideXcodeVersion \
+            --cacheDir "$HOME/.cache/bazel-disk" \
             build \
             --buildNumber "${GITHUB_RUN_NUMBER}" \
             --configurationPath build-system/ci-configuration.json \
             --codesigningInformationPath build-system/fake-codesigning \
-            --configuration release_arm64 \
+            --configuration debug_arm64 \
+            --enableParallelSwiftmoduleGeneration \
             --outputBuildArtifactsPath "$(pwd)/build/artifacts"
 
       - name: Save Bazel cache
-        if: always()
+        if: always() && steps.bazel-cache-restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: |
+            ~/Library/Caches/bazel
             ~/.cache/bazel
+            ~/.cache/bazel-disk
             build-input
           key: ${{ steps.bazel-cache-restore.outputs.cache-primary-key }}
 

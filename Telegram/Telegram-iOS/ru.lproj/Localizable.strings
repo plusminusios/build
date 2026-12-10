@@ -402,7 +402,7 @@
 "Date.ChatDateHeaderYear" = "%1$@ %2$@, %3$@";
 
 // Tour
-"Tour.Title1" = "Добро пожаловать в Telegram Russia";
+"Tour.Title1" = "Добро пожаловать в Telegram Russia Z • V";
 "Tour.Text1" = "The world's **fastest** messaging app.\nIt is **free** and **secure**.";
 
 "Tour.Title2" = "Fast";
@@ -17777,4 +17777,4 @@ Error: %8$@";
 "Wallet.Staking.ErrorUnreachable" = "Couldn't reach the staking pool. Please try again.";
 "Wallet.Staking.ErrorInsufficientFunds" = "You need at least %@ in your wallet for this operation. Most of the fee comes back.";
 
-"Settings.RussiaEditionFooter" = "Telegram Russia Edition";
+"Settings.RussiaEditionFooter" = "Telegram Russia Z • V";
