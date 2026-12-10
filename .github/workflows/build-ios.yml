@@ -136,8 +136,9 @@ jobs:
           rm -rf build/Payload/Telegram.app
           unzip -q -o build/artifacts/Telegram.ipa -d build/ipa
           cp -R build/ipa/Payload/Telegram.app build/Payload/Telegram.app
-          rm -rf build/Payload/Telegram.app/_CodeSignature
-          rm -f build/Payload/Telegram.app/embedded.mobileprovision
+          find build/Payload/Telegram.app -type d -name '_CodeSignature' -prune -exec rm -rf {} +
+          find build/Payload/Telegram.app -type d -name 'SC_Info' -prune -exec rm -rf {} +
+          find build/Payload/Telegram.app -name 'embedded.mobileprovision' -delete
           find build/Payload/Telegram.app -name '*.dylib' -print0 | xargs -0 -I{} /usr/bin/codesign --remove-signature {} 2>/dev/null || true
           cd build
           rm -f Telegram-Russia-Edition-unsigned.ipa
