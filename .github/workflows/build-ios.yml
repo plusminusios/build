@@ -104,7 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/artifacts
-          # Fast device build: debug_arm64 has no WMO, no Rust fat LTO and no dSYM generation.
+          # Fast device build: fast_arm64 is -c opt without WMO, Rust fat LTO, dSYM or debug Swift copts.
           # The watch app is not embedded (no --embedWatchApp), so watchkitapp is not built.
           python3 build-system/Make/Make.py \
             --overrideXcodeVersion \
@@ -113,7 +113,7 @@ jobs:
             --buildNumber "${GITHUB_RUN_NUMBER}" \
             --configurationPath build-system/ci-configuration.json \
             --codesigningInformationPath build-system/fake-codesigning \
-            --configuration debug_arm64 \
+            --configuration fast_arm64 \
             --enableParallelSwiftmoduleGeneration \
             --outputBuildArtifactsPath "$(pwd)/build/artifacts"
 

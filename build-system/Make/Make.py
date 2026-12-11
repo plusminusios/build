@@ -182,6 +182,14 @@ class BazelCommandLine:
                 # Always build universal Watch binaries.
                 '--watchos_cpus=arm64_32'
             ] + self.common_debug_args
+        elif configuration == 'fast_arm64':
+            # Telegram Russia Edition: optimized device build without the costly release extras
+            # (no WMO, no Rust fat LTO, no dSYM) and without the debug config's `-j` Swift copts.
+            self.configuration_args = [
+                '-c', 'opt',
+                '--ios_multi_cpus=arm64',
+                '--watchos_cpus=arm64_32',
+            ]
         elif configuration == 'release_arm64':
             self.configuration_args = [
                 # bazel optimized build configuration
@@ -1099,6 +1107,7 @@ if __name__ == '__main__':
         choices=[
             'debug_arm64',
             'debug_sim_arm64',
+            'fast_arm64',
             'release_sim_arm64',
             'release_arm64',
         ],

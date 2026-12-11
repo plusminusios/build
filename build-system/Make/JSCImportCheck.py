@@ -30,7 +30,7 @@ import sys
 import ICUImportCheck
 
 # The configurations that set the switch: every one Make.py builds (JSC ships; the user, 2026-11-17).
-SWITCH_CONFIGURATIONS = ('debug_arm64', 'debug_sim_arm64', 'release_arm64', 'release_sim_arm64')
+SWITCH_CONFIGURATIONS = ('debug_arm64', 'debug_sim_arm64', 'fast_arm64', 'release_arm64', 'release_sim_arm64')
 SWITCH_DEFINE = '--define=wr_engine_jsc=1'
 
 PRIVATE_HEADER = 'submodules/TelegramUI/Components/MessageWidget/WidgetRuntime/Sources/Engine/JSC/JSCPrivate.h'
@@ -84,7 +84,7 @@ def jsc_imports(dyld_info_output):
 
 
 def is_release(configuration):
-    return configuration.startswith('release')
+    return configuration.startswith('release') or configuration == 'fast_arm64'
 
 
 def problems(imports_by_binary, switch_set, release=False, public_names=frozenset()):
