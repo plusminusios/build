@@ -86,12 +86,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            ~/Library/Caches/bazel
-            ~/.cache/bazel
             ~/.cache/bazel-disk
             build-input
-          key: bazel-${{ runner.os }}-${{ hashFiles('MODULE.bazel.lock', 'versions.json', '.bazelrc', 'build-system/Make/**') }}
+          key: bazel-disk-v2-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
+            bazel-disk-v2-${{ runner.os }}-
             bazel-${{ runner.os }}-
 
       - name: Build unsigned app
@@ -118,15 +117,13 @@ jobs:
             --outputBuildArtifactsPath "$(pwd)/build/artifacts"
 
       - name: Save Bazel cache
-        if: always() && steps.bazel-cache-restore.outputs.cache-hit != 'true'
+        if: always()
         uses: actions/cache/save@v4
         with:
           path: |
-            ~/Library/Caches/bazel
-            ~/.cache/bazel
             ~/.cache/bazel-disk
             build-input
-          key: ${{ steps.bazel-cache-restore.outputs.cache-primary-key }}
+          key: bazel-disk-v2-${{ runner.os }}-${{ github.run_id }}
 
       - name: Package unsigned IPA
         shell: bash

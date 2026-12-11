@@ -153,7 +153,7 @@ final class LegacyGlassView: UIView {
         self.layer.borderWidth = 0.5
         self.layer.borderColor = self.russiaBorderColor.cgColor
         
-        if previousParams?.shape != shape {
+        if previousParams?.shape != shape || previousParams?.size != size {
             switch shape {
             case let .roundedRect(cornerRadius):
                 self.maskLayer = nil
