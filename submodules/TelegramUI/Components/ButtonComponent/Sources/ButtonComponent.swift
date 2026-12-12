@@ -534,9 +534,15 @@ public final class ButtonComponent: Component {
                     let t = CGFloat(index) / 8
                     return UIColor.black.withAlphaComponent(1 - t * t * (3 - 2 * t)).cgColor
                 }
-                mask.locations = (0...8).map { index in
-                    NSNumber(value: Double(max(0, 1 - 18 / r) + min(1, 18 / r) * CGFloat(index) / 8))
+                var locations: [NSNumber] = []
+                locations.reserveCapacity(9)
+                for index in 0...8 {
+                    let ratio: CGFloat = CGFloat(index) / 8
+                    let edge: CGFloat = min(1, 18 / r)
+                    let base: CGFloat = max(0, 1 - 18 / r)
+                    locations.append(NSNumber(value: Double(base + edge * ratio)))
                 }
+                mask.locations = locations
                 layer.mask = mask
             }
         }
