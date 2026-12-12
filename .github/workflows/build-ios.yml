@@ -114,6 +114,7 @@ jobs:
             --codesigningInformationPath build-system/fake-codesigning \
             --configuration fast_arm64 \
             --enableParallelSwiftmoduleGeneration \
+            --continueOnError \
             --outputBuildArtifactsPath "$(pwd)/build/artifacts"
 
       - name: Save Bazel cache
