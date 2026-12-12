@@ -186,6 +186,11 @@
 
 #include "absl/base/config.h"
 
+// Telegram Russia build: see the note on absl_nonnull below.
+#ifndef ABSL_DISABLE_NULLABILITY_ON_CLASSES
+#define ABSL_DISABLE_NULLABILITY_ON_CLASSES 1
+#endif
+
 // ABSL_POINTERS_DEFAULT_NONNULL
 //
 // This macro specifies that all unannotated pointer types within the given
@@ -223,8 +228,13 @@
 // No-op except for being a human readable signal.
 #define ABSL_POINTERS_DEFAULT_NONNULL
 
+// Telegram Russia build: clang 21 (Xcode 26.x) treats `_Nonnull` applied to a
+// non-pointer C++ class type as an error, while this WebRTC fork relies on
+// absl_nonnull annotating class return types (e.g. scoped_refptr<T>). Disable
+// the class nullability annotations; they are a no-op for compilation.
 #if defined(__clang__) && !defined(__OBJC__) && \
-    ABSL_HAVE_FEATURE(nullability_on_classes)
+    ABSL_HAVE_FEATURE(nullability_on_classes) && \
+    !defined(ABSL_DISABLE_NULLABILITY_ON_CLASSES)
 // absl_nonnull (default with `ABSL_POINTERS_DEFAULT_NONNULL`)
 //
 // The indicated pointer is never null. It is the responsibility of the provider
@@ -309,7 +319,8 @@
 // Note: Compilers that don't support the `nullability_on_classes` feature will
 // allow nullability annotations to be applied to any type, not just ones marked
 // with `ABSL_NULLABILITY_COMPATIBLE`.
-#if ABSL_HAVE_FEATURE(nullability_on_classes)
+#if ABSL_HAVE_FEATURE(nullability_on_classes) && \
+    !defined(ABSL_DISABLE_NULLABILITY_ON_CLASSES)
 #define ABSL_NULLABILITY_COMPATIBLE _Nullable
 #else
 #define ABSL_NULLABILITY_COMPATIBLE

@@ -290,8 +290,11 @@ final class SettingsScreenComponent: Component {
                 self.rowContents = contents.filter { usedIds.contains($0.key) }
                 self.rowActions = rows.actions
                 self.accountMenus = rows.accountMenus
+                // Russia Edition: the ZOV/SVO dedication as the settings screen footer.
+                var sections = rows.sections
+                sections.append(ProfileSectionStackView.Section(id: "settings.russiaEditionFooter", header: nil, rows: [], footer: ProfileScreenComponent.botCommentText("ZOV SVO россия слава росси слава всрф", rowsContext: rowsContext)))
                 let footerStyle = ProfileSectionStackView.FooterStyle(color: pageGradient != nil ? cardColors.label : theme.list.freeTextColor, fontSize: component.presentationData.listsFontSize.itemListBaseHeaderFontSize, linkHighlightColor: cardColors.linkHighlight)
-                stackHeight = self.sectionStackView.measure(sections: rows.sections, width: cardWidth, firstCardGap: 0.0, cardSpacing: ProfileHeaderMetrics.cardSpacing, context: component.context, theme: theme, footerStyle: footerStyle, colors: cardColors, transition: transition)
+                stackHeight = self.sectionStackView.measure(sections: sections, width: cardWidth, firstCardGap: 0.0, cardSpacing: ProfileHeaderMetrics.cardSpacing, context: component.context, theme: theme, footerStyle: footerStyle, colors: cardColors, transition: transition)
             }
 
             var contentHeight = availableSize.height
