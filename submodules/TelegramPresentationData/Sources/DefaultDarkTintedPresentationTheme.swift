@@ -945,7 +945,7 @@ public func makeDefaultDarkTintedPresentationTheme(extendingThemeReference: Pres
     )
 
     let chat = PresentationThemeChat(
-        defaultWallpaper: defaultBuiltinWallpaper(data: .default, colors: [0x1b2836, 0x121a22, 0x1b2836, 0x121a22]),
+        defaultWallpaper: .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0xffffff, 0x0039a6, 0xd52b1e], settings: WallpaperSettings())),
         animateMessageColors: false,
         message: message,
         serviceMessage: serviceMessage,
