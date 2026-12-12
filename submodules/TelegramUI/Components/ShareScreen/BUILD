@@ -9,6 +9,9 @@ swift_library(
         "Sources/**/*.swift",
     ]),
     copts = [
+        # Swift 6.2.4 CopyPropagation crashes verifying this file's huge `init` (owned `self` parameter lifetime bug).
+        # Building this screen without SIL optimization sidesteps the compiler bug; the screen is not perf-critical.
+        "-Onone",
         "-warnings-as-errors",
     ],
     deps = [

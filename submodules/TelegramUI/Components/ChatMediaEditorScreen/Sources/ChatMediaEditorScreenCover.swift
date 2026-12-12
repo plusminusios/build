@@ -30,7 +30,7 @@ extension ChatMediaEditorScreen.Node {
         guard self.coverModel != nil, let gallery = self.controller?.gallery else {
             return false
         }
-        return chatMediaEditorCoverButtonIsVisible(hasCoverButton: gallery.hasCoverButton, isVideo: self.subject.isVideo, isAnimation: self.pageModel.currentItem.isAnimation, duration: self.subject.duration ?? 0.0)
+        return chatMediaEditorCoverButtonIsVisible(hasCoverButton: gallery.hasCoverButton, isVideo: self.subject.isVideo, isAnimation: self.pageModel.currentItem.isAnimation, duration: self.subject.duration)
     }
 
     private func coverHeaderFrame(layout: ContainerViewLayout, safeInsets: UIEdgeInsets) -> CGRect {
@@ -151,7 +151,7 @@ extension ChatMediaEditorScreen.Node {
     }
 
     private func clampedCoverPosition(_ position: Double) -> Double {
-        let duration = self.playerState?.tracks.first(where: { $0.id == 0 })?.duration ?? self.subject.duration ?? 0.0
+        let duration = (self.playerState?.tracks.first(where: { $0.id == 0 })?.duration ?? self.subject.duration) ?? 0.0
         return chatMediaEditorCoverClampedPosition(position, trimRange: self.mediaEditor.values.videoTrimRange, duration: duration)
     }
 
