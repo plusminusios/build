@@ -184,6 +184,31 @@ private enum QueuedWakeup: Int32 {
     case backgroundLocation
 }
 
+
+/// Russia Edition: the window's tricolour backing. A gradient layer as the view's own layer so it follows the
+/// container's size on rotation without any layout code.
+private final class RussiaGradientBackgroundView: UIView {
+    override class var layerClass: AnyClass {
+        return CAGradientLayer.self
+    }
+
+    init(colors: [UIColor]) {
+        super.init(frame: .zero)
+        self.isUserInteractionEnabled = false
+        self.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        if let gradient = self.layer as? CAGradientLayer {
+            gradient.colors = colors.map(\.cgColor)
+            gradient.locations = [0.0, 0.45, 1.0]
+            gradient.startPoint = CGPoint(x: 0.5, y: 0.0)
+            gradient.endPoint = CGPoint(x: 0.5, y: 1.0)
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
 final class SharedApplicationContext {
     let sharedContext: SharedAccountContextImpl
     let notificationManager: SharedNotificationManager
@@ -444,18 +469,13 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         
         // Russia Edition: the window itself carries the tricolour, so every translucent surface (glass bars, sheets,
         // transitions) is tinted white-blue-red rather than black or white.
-        let russiaGradient = CAGradientLayer()
-        russiaGradient.colors = [
-            UIColor(rgb: 0xffffff, alpha: 0.10).cgColor,
-            UIColor(rgb: 0x0039a6, alpha: 0.42).cgColor,
-            UIColor(rgb: 0xd52b1e, alpha: 0.32).cgColor
-        ]
-        russiaGradient.locations = [0.0, 0.45, 1.0]
-        russiaGradient.startPoint = CGPoint(x: 0.5, y: 0.0)
-        russiaGradient.endPoint = CGPoint(x: 0.5, y: 1.0)
-        russiaGradient.frame = hostView.containerView.bounds
-        russiaGradient.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-        hostView.containerView.layer.insertSublayer(russiaGradient, at: 0)
+        let russiaBackground = RussiaGradientBackgroundView(colors: [
+            UIColor(rgb: 0xffffff, alpha: 0.10),
+            UIColor(rgb: 0x0039a6, alpha: 0.42),
+            UIColor(rgb: 0xd52b1e, alpha: 0.32)
+        ])
+        russiaBackground.frame = hostView.containerView.bounds
+        hostView.containerView.insertSubview(russiaBackground, at: 0)
         
         hostView.containerView.layer.addSublayer(MetalEngine.shared.rootLayer)
         // On the first start after an update, compile the pipelines that would otherwise stall their first use.
