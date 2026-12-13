@@ -1179,7 +1179,7 @@ final class ChannelAppearanceScreenComponent: Component {
                         AnyComponentWithIdentity(id: 1, component: AnyComponent(ListItemComponentAdaptor(
                             itemGenerator: PeerNameColorItem(
                                 theme: environment.theme,
-                                systemStyle: .glass,
+                                systemStyle: .russia,
                                 colors: component.context.peerNameColors,
                                 mode: .profile,
                                 currentColor: profileColor,
@@ -1570,7 +1570,7 @@ final class ChannelAppearanceScreenComponent: Component {
                             AnyComponentWithIdentity(id: 1, component: AnyComponent(ListItemComponentAdaptor(
                                 itemGenerator: PeerNameColorItem(
                                     theme: environment.theme,
-                                    systemStyle: .glass,
+                                    systemStyle: .russia,
                                     colors: component.context.peerNameColors,
                                     mode: .name,
                                     currentColor: resolvedState.nameColor,

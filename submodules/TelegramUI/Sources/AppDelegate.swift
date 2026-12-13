@@ -442,6 +442,21 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         self.window = window
         self.nativeWindow = window
         
+        // Russia Edition: the window itself carries the tricolour, so every translucent surface (glass bars, sheets,
+        // transitions) is tinted white-blue-red rather than black or white.
+        let russiaGradient = CAGradientLayer()
+        russiaGradient.colors = [
+            UIColor(rgb: 0xffffff, alpha: 0.10).cgColor,
+            UIColor(rgb: 0x0039a6, alpha: 0.42).cgColor,
+            UIColor(rgb: 0xd52b1e, alpha: 0.32).cgColor
+        ]
+        russiaGradient.locations = [0.0, 0.45, 1.0]
+        russiaGradient.startPoint = CGPoint(x: 0.5, y: 0.0)
+        russiaGradient.endPoint = CGPoint(x: 0.5, y: 1.0)
+        russiaGradient.frame = hostView.containerView.bounds
+        russiaGradient.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
+        hostView.containerView.layer.insertSublayer(russiaGradient, at: 0)
+        
         hostView.containerView.layer.addSublayer(MetalEngine.shared.rootLayer)
         // On the first start after an update, compile the pipelines that would otherwise stall their first use.
         if MetalEngine.shared.pipelineCache.isFresh {

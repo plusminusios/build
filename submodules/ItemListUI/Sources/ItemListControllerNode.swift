@@ -9,6 +9,7 @@ import MergeLists
 import ComponentFlow
 import GlassControls
 import SideColumnLayout
+import GlassBackgroundComponent
 
 public protocol ItemListHeaderItemNode: AnyObject {
     func updateTheme(theme: PresentationTheme)
@@ -76,6 +77,40 @@ public enum ItemListStyle {
 public enum ItemListSystemStyle {
     case glass
     case legacy
+}
+
+/// Russia Edition: the switch in Appearance that turns the Liquid Glass geometry (taller floating rows, pill controls)
+/// on or off. Off is the Telegram 12.0 list look, which is what the 12.0 IPA ships.
+public enum RussiaInterfaceSettings {
+    private static let liquidGlassKey = "Zovgram.LiquidGlass"
+
+    /// Liquid Glass is on unless the Appearance switch turned it off. The stored value only ever holds `false` for
+    /// the classic 12.0 interface, so a fresh install starts on the native glass.
+    public static var isLiquidGlassEnabled: Bool {
+        get {
+            if let stored = UserDefaults.standard.object(forKey: self.liquidGlassKey) as? Bool {
+                return stored
+            }
+            return true
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: self.liquidGlassKey)
+            self.applyToGlass()
+        }
+    }
+
+    /// Native glass on iOS 26 when Liquid Glass is on, the flat 12.0 backdrop when it is off. Called before the UI is
+    /// created at launch and after the switch flips.
+    public static func applyToGlass() {
+        GlassBackgroundView.useCustomGlassImpl = !self.isLiquidGlassEnabled
+    }
+}
+
+public extension ItemListSystemStyle {
+    /// The style a row asks for, resolved against the Liquid Glass switch. Call sites pass `.russia`.
+    static var russia: ItemListSystemStyle {
+        return RussiaInterfaceSettings.isLiquidGlassEnabled ? .glass : .legacy
+    }
 }
 
 open class ItemListToolbarItem {

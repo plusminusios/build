@@ -71,6 +71,10 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
     
     fileprivate var onFilterSwitch: (() -> Void)?
     
+    /// Russia Edition: when the chat list paints its tricolour behind this container, the container itself must stay
+    /// transparent so the rows' translucency reveals it. Other hosts (peer selection) keep their own background.
+    var usesTransparentBackground: Bool = false
+    
     private var presentationData: PresentationData
     
     private let animationCache: AnimationCache
@@ -538,7 +542,7 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
         
         super.init()
         
-        self.backgroundColor = presentationData.theme.chatList.backgroundColor
+        self.backgroundColor = self.usesTransparentBackground ? .clear : presentationData.theme.chatList.backgroundColor
         
         let itemNode = ChatListContainerItemNode(context: self.context, controller: self.controller, location: self.location, filter: nil, chatListMode: chatListMode, previewing: self.previewing, isInlineMode: self.isInlineMode, controlsHistoryPreload: self.controlsHistoryPreload, presentationData: presentationData, animationCache: self.animationCache, animationRenderer: self.animationRenderer, becameEmpty: { [weak self] filter in
             self?.filterBecameEmpty(filter)
@@ -911,9 +915,9 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
         
         if let validLayout = self.validLayout {
             if let _ = validLayout.inlineNavigationLocation {
-                self.backgroundColor = self.presentationData.theme.chatList.backgroundColor.mixedWith(self.presentationData.theme.chatList.pinnedItemBackgroundColor, alpha: validLayout.inlineNavigationTransitionFraction)
+                self.backgroundColor = self.usesTransparentBackground ? .clear : self.presentationData.theme.chatList.backgroundColor.mixedWith(self.presentationData.theme.chatList.pinnedItemBackgroundColor, alpha: validLayout.inlineNavigationTransitionFraction)
             } else {
-                self.backgroundColor = self.presentationData.theme.chatList.backgroundColor
+                self.backgroundColor = self.usesTransparentBackground ? .clear : self.presentationData.theme.chatList.backgroundColor
             }
         }
         
@@ -1286,6 +1290,8 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
     private var presentationData: PresentationData
     private let animationCache: AnimationCache
     private let animationRenderer: MultiAnimationRenderer
+    /// Russia Edition: the chat list sits on the tricolour; the rows are slightly translucent granite on top of it.
+    private let russiaBackgroundLayer = CAGradientLayer()
     
     let mainContainerNode: ChatListContainerNode
     
@@ -1380,6 +1386,18 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         self.setViewBlock({
             return UITracingLayerView()
         })
+        
+        self.mainContainerNode.usesTransparentBackground = true
+        self.mainContainerNode.backgroundColor = .clear
+        
+        self.russiaBackgroundLayer.colors = [
+            UIColor(rgb: 0xffffff, alpha: 0.08).cgColor,
+            UIColor(rgb: 0x0039a6, alpha: 0.58).cgColor,
+            UIColor(rgb: 0xd52b1e, alpha: 0.48).cgColor
+        ]
+        self.russiaBackgroundLayer.locations = [0.0, 0.42, 1.0]
+        self.russiaBackgroundLayer.startPoint = CGPoint(x: 0.5, y: 0.0)
+        self.russiaBackgroundLayer.endPoint = CGPoint(x: 0.5, y: 1.0)
         
         self.backgroundColor = presentationData.theme.chatList.backgroundColor
         
@@ -1489,10 +1507,18 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
     override func didLoad() {
         super.didLoad()
         
+        self.view.layer.insertSublayer(self.russiaBackgroundLayer, at: 0)
+        
         let tapRecognizer = UITapGestureRecognizer(target: self, action: #selector(self.tapGesture(_:)))
         self.tapRecognizer = tapRecognizer
         self.view.addGestureRecognizer(tapRecognizer)
         tapRecognizer.isEnabled = false
+    }
+    
+    override func layout() {
+        super.layout()
+        
+        self.russiaBackgroundLayer.frame = self.bounds
     }
     
     @objc private func tapGesture(_ recognizer: UITapGestureRecognizer) {
@@ -2614,6 +2640,8 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         }
         
         let inlineStackContainerNode = ChatListContainerNode(context: self.context, controller: self.controller, location: location, previewing: false, controlsHistoryPreload: false, isInlineMode: true, presentationData: self.presentationData, animationCache: self.animationCache, animationRenderer: self.animationRenderer, filterBecameEmpty: { _ in }, filterEmptyAction: { [weak self] _ in self?.emptyListAction?(forumPeerId) }, secondaryEmptyAction: {}, openArchiveSettings: {})
+        inlineStackContainerNode.usesTransparentBackground = true
+        inlineStackContainerNode.backgroundColor = .clear
         return inlineStackContainerNode
     }
     

@@ -69,15 +69,15 @@ private enum SpeechModelsDebugEntry: ItemListNodeEntry {
         case let .header(text):
             return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
         case let .record(_, title, label):
-            return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: title, label: label, sectionId: self.section, style: .blocks, disclosureStyle: .none, action: nil)
+            return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, title: title, label: label, sectionId: self.section, style: .blocks, disclosureStyle: .none, action: nil)
         case .empty:
-            return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: "No records", label: "", sectionId: self.section, style: .blocks, disclosureStyle: .none, action: nil)
+            return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, title: "No records", label: "", sectionId: self.section, style: .blocks, disclosureStyle: .none, action: nil)
         case .deleteDownloaded:
-            return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: "Delete Downloaded", kind: .destructive, alignment: .natural, sectionId: self.section, style: .blocks, action: {
+            return ItemListActionItem(presentationData: presentationData, systemStyle: .russia, title: "Delete Downloaded", kind: .destructive, alignment: .natural, sectionId: self.section, style: .blocks, action: {
                 arguments.deleteDownloaded()
             })
         case .refreshList:
-            return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: "Refresh List", kind: .generic, alignment: .natural, sectionId: self.section, style: .blocks, action: {
+            return ItemListActionItem(presentationData: presentationData, systemStyle: .russia, title: "Refresh List", kind: .generic, alignment: .natural, sectionId: self.section, style: .blocks, action: {
                 arguments.refreshList()
             })
         }

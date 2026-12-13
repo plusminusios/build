@@ -445,6 +445,33 @@ static NSString * _Nonnull getPluralizationSuffix(uint32_t lc, int32_t value) {
     }
 }
 
+// Russia Edition: the client is Zovgram everywhere, and Cyrillic В/в, З/з are drawn as Latin V/v, Z/z in every UI
+// string, whatever language the text came from (the English fallback and downloaded packs alike). Replacing one
+// character with one keeps a format string's argument ranges intact.
+static NSString * _Nonnull applyRussiaLetterSubstitution(NSString * _Nonnull string) {
+    if ([string canBeConvertedToEncoding:NSASCIIStringEncoding]) {
+        // Pure ASCII: only the product name can need a change, and that replacement is length-preserving too.
+        if ([string rangeOfString:@"Telegram"].location == NSNotFound) {
+            return string;
+        }
+        return [string stringByReplacingOccurrencesOfString:@"Telegram" withString:@"Zovgram"];
+    }
+    if ([string rangeOfString:@"В"].location == NSNotFound &&
+        [string rangeOfString:@"в"].location == NSNotFound &&
+        [string rangeOfString:@"З"].location == NSNotFound &&
+        [string rangeOfString:@"з"].location == NSNotFound &&
+        [string rangeOfString:@"Telegram"].location == NSNotFound) {
+        return string;
+    }
+    NSMutableString *result = [string mutableCopy];
+    [result replaceOccurrencesOfString:@"В" withString:@"V" options:0 range:NSMakeRange(0, result.length)];
+    [result replaceOccurrencesOfString:@"в" withString:@"v" options:0 range:NSMakeRange(0, result.length)];
+    [result replaceOccurrencesOfString:@"З" withString:@"Z" options:0 range:NSMakeRange(0, result.length)];
+    [result replaceOccurrencesOfString:@"з" withString:@"z" options:0 range:NSMakeRange(0, result.length)];
+    [result replaceOccurrencesOfString:@"Telegram" withString:@"Zovgram" options:0 range:NSMakeRange(0, result.length)];
+    return result;
+}
+
 static NSString * _Nonnull getSingle(_PresentationStrings * _Nullable strings, NSString * _Nonnull key,
     bool * _Nullable isFound) {
     NSString *result = nil;
@@ -484,7 +511,7 @@ static NSString * _Nonnull getSingle(_PresentationStrings * _Nullable strings, N
             *isFound = true;
         }
     }
-    return result;
+    return applyRussiaLetterSubstitution(result);
 }
 
 static NSString * _Nonnull getSingleIndirect(_PresentationStrings * _Nonnull strings, uint32_t keyId) {

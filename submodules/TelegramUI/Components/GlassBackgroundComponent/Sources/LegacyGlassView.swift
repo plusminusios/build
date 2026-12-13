@@ -123,17 +123,17 @@ final class LegacyGlassView: UIView {
     
     private var russiaBackgroundColor: UIColor {
         if self.isDark {
-            return UIColor(rgb: 0x14161f, alpha: 0.94)
+            return UIColor(rgb: 0x141a2b, alpha: 0.90)
         } else {
-            return UIColor(rgb: 0xf8fafc, alpha: 0.95)
+            return UIColor(rgb: 0xf4f6fb, alpha: 0.94)
         }
     }
     
     private var russiaBorderColor: UIColor {
         if self.isDark {
-            return UIColor(rgb: 0xd4af37, alpha: 0.30)
+            return UIColor(rgb: 0xd4af37, alpha: 0.36)
         } else {
-            return UIColor(rgb: 0x0039a6, alpha: 0.20)
+            return UIColor(rgb: 0x0039a6, alpha: 0.24)
         }
     }
     

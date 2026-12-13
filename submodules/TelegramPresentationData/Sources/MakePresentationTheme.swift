@@ -33,22 +33,11 @@ func neutralizedOutgoingColors(_ theme: PresentationTheme) -> PresentationTheme 
 }
 
 public func makeDefaultPresentationTheme(reference: PresentationBuiltinThemeReference, extendingThemeReference: PresentationThemeReference? = nil, serviceBackgroundColor: UIColor?, preview: Bool = false) -> PresentationTheme {
-    let theme: PresentationTheme
-    switch reference {
-        case .dayClassic:
-            theme = makeDefaultDayPresentationTheme(extendingThemeReference: extendingThemeReference, serviceBackgroundColor: serviceBackgroundColor, day: false, preview: preview)
-        case .day:
-            theme = makeDefaultDayPresentationTheme(extendingThemeReference: extendingThemeReference, serviceBackgroundColor: serviceBackgroundColor, day: true, preview: preview)
-        case .night:
-            theme = makeDefaultDarkPresentationTheme(extendingThemeReference: extendingThemeReference, preview: preview)
-        case .nightAccent:
-            theme = makeDefaultDarkTintedPresentationTheme(extendingThemeReference: extendingThemeReference, preview: preview)
-        case .neutral:
-            theme = makeDefaultNeutralPresentationTheme(dark: false, extendingThemeReference: extendingThemeReference, serviceBackgroundColor: serviceBackgroundColor, preview: preview)
-        case .neutralNight:
-            theme = makeDefaultNeutralPresentationTheme(dark: true, extendingThemeReference: extendingThemeReference, serviceBackgroundColor: serviceBackgroundColor, preview: preview)
-    }
-    return theme
+    // Russia Edition: every builtin reference resolves to the one granite/gold/tricolour theme, including the light
+    // ones and the night accent. There is no alternate look to switch to any more.
+    let _ = reference
+    let _ = serviceBackgroundColor
+    return makeDefaultDarkPresentationTheme(extendingThemeReference: extendingThemeReference, preview: preview)
 }
 
 public func customizePresentationTheme(_ theme: PresentationTheme, editing: Bool, title: String? = nil, accentColor: UIColor?, outgoingAccentColor: UIColor?, backgroundColors: [UInt32], bubbleColors: [UInt32], animateBubbleColors: Bool?, wallpaper: TelegramWallpaper? = nil, baseColor: PresentationThemeBaseColor? = nil) -> PresentationTheme {

@@ -350,7 +350,7 @@ final class OverlayAudioPlayerControllerNode: ViewControllerTracingNode, ASGestu
         self.historyNode = ChatHistoryListNodeImpl(
             context: context,
             updatedPresentationData: (context.sharedContext.currentPresentationData.with({ $0 }), context.sharedContext.presentationData),
-            systemStyle: .glass,
+            systemStyle: .russia,
             chatLocation: chatLocation,
             chatLocationContextHolder: chatLocationContextHolder,
             adMessagesContext: nil,
@@ -1327,7 +1327,7 @@ final class OverlayAudioPlayerControllerNode: ViewControllerTracingNode, ASGestu
         let historyNode = ChatHistoryListNodeImpl(
             context: self.context,
             updatedPresentationData: (self.context.sharedContext.currentPresentationData.with({ $0 }), self.context.sharedContext.presentationData),
-            systemStyle: .glass,
+            systemStyle: .russia,
             chatLocation: self.chatLocation,
             chatLocationContextHolder: chatLocationContextHolder,
             adMessagesContext: nil,

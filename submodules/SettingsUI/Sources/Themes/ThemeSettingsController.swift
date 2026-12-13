@@ -35,6 +35,7 @@ private final class ThemeSettingsControllerArguments {
     let openAccentColorPicker: (PresentationThemeReference, Bool) -> Void
     let toggleBubbleMode: (Bool) -> Void
     let toggleNightTheme: (Bool) -> Void
+    let toggleLiquidGlass: (Bool) -> Void
     let openAutoNightTheme: () -> Void
     let openTextSize: () -> Void
     let openBubbleSettings: () -> Void
@@ -57,6 +58,7 @@ private final class ThemeSettingsControllerArguments {
         openAccentColorPicker: @escaping (PresentationThemeReference, Bool) -> Void,
         toggleBubbleMode: @escaping (Bool) -> Void,
         toggleNightTheme: @escaping (Bool) -> Void,
+        toggleLiquidGlass: @escaping (Bool) -> Void,
         openAutoNightTheme: @escaping () -> Void,
         openTextSize: @escaping () -> Void,
         openBubbleSettings: @escaping () -> Void,
@@ -78,6 +80,7 @@ private final class ThemeSettingsControllerArguments {
         self.openAccentColorPicker = openAccentColorPicker
         self.toggleBubbleMode = toggleBubbleMode
         self.toggleNightTheme = toggleNightTheme
+        self.toggleLiquidGlass = toggleLiquidGlass
         self.openAutoNightTheme = openAutoNightTheme
         self.openTextSize = openTextSize
         self.openBubbleSettings = openBubbleSettings
@@ -132,6 +135,7 @@ private enum ThemeSettingsControllerEntry: ItemListNodeEntry {
     case wallpaper(PresentationTheme, String)
     case nameColor(PresentationTheme, String, String, PeerNameColors.Colors?, PeerNameColors.Colors?)
     case bubbleMode(PresentationTheme, String, Bool)
+    case liquidGlass(PresentationTheme, String, Bool)
     case autoNight(PresentationTheme, String, Bool, Bool)
     case autoNightTheme(PresentationTheme, String, String)
     case textSize(PresentationTheme, String, String)
@@ -149,7 +153,7 @@ private enum ThemeSettingsControllerEntry: ItemListNodeEntry {
         switch self {
         case .themeListHeader, .chatPreview, .themes, .chatTheme, .wallpaper, .nameColor:
                 return ThemeSettingsControllerSection.chatPreview.rawValue
-            case .bubbleMode, .autoNight, .autoNightTheme:
+            case .bubbleMode, .liquidGlass, .autoNight, .autoNightTheme:
                 return ThemeSettingsControllerSection.nightMode.rawValue
             case .textSize, .bubbleSettings:
                 return ThemeSettingsControllerSection.message.rawValue
@@ -178,30 +182,32 @@ private enum ThemeSettingsControllerEntry: ItemListNodeEntry {
             return 5
         case .bubbleMode:
             return 6
-        case .autoNight:
+        case .liquidGlass:
             return 7
-        case .autoNightTheme:
+        case .autoNight:
             return 8
-        case .textSize:
+        case .autoNightTheme:
             return 9
-        case .bubbleSettings:
+        case .textSize:
             return 10
-        case .powerSaving:
+        case .bubbleSettings:
             return 11
-        case .stickersAndEmoji:
+        case .powerSaving:
             return 12
-        case .iconHeader:
+        case .stickersAndEmoji:
             return 13
-        case .iconItem:
+        case .iconHeader:
             return 14
-        case .otherHeader:
+        case .iconItem:
             return 15
-        case .sendWithCmdEnter:
+        case .otherHeader:
             return 16
-        case .showNextMediaOnTap:
+        case .sendWithCmdEnter:
             return 17
-        case .showNextMediaOnTapInfo:
+        case .showNextMediaOnTap:
             return 18
+        case .showNextMediaOnTapInfo:
+            return 19
         }
     }
     
@@ -239,6 +245,12 @@ private enum ThemeSettingsControllerEntry: ItemListNodeEntry {
                 }
             case let .bubbleMode(lhsTheme, lhsText, lhsValue):
                 if case let .bubbleMode(rhsTheme, rhsText, rhsValue) = rhs, lhsTheme === rhsTheme, lhsText == rhsText, lhsValue == rhsValue {
+                    return true
+                } else {
+                    return false
+                }
+            case let .liquidGlass(lhsTheme, lhsText, lhsValue):
+                if case let .liquidGlass(rhsTheme, rhsText, rhsValue) = rhs, lhsTheme === rhsTheme, lhsText == rhsText, lhsValue == rhsValue {
                     return true
                 } else {
                     return false
@@ -332,7 +344,7 @@ private enum ThemeSettingsControllerEntry: ItemListNodeEntry {
         let arguments = arguments as! ThemeSettingsControllerArguments
         switch self {
             case let .chatPreview(theme, wallpaper, fontSize, chatBubbleCorners, strings, dateTimeFormat, nameDisplayOrder, items):
-                return ThemeSettingsChatPreviewItem(context: arguments.context, systemStyle: .glass, theme: theme, componentTheme: theme, strings: strings, sectionId: self.section, fontSize: fontSize, chatBubbleCorners: chatBubbleCorners, wallpaper: wallpaper, dateTimeFormat: dateTimeFormat, nameDisplayOrder: nameDisplayOrder, messageItems: items)
+                return ThemeSettingsChatPreviewItem(context: arguments.context, systemStyle: .russia, theme: theme, componentTheme: theme, strings: strings, sectionId: self.section, fontSize: fontSize, chatBubbleCorners: chatBubbleCorners, wallpaper: wallpaper, dateTimeFormat: dateTimeFormat, nameDisplayOrder: nameDisplayOrder, messageItems: items)
             case let .themes(theme, strings, chatThemes, currentTheme, nightMode, bubbleMode, animatedEmojiStickers, themeSpecificAccentColors, themeSpecificChatWallpapers):
                 return ThemeCarouselThemeItem(context: arguments.context, theme: theme, strings: strings, sectionId: self.section, themes: chatThemes, hasNoTheme: false, animatedEmojiStickers: animatedEmojiStickers, themeSpecificAccentColors: themeSpecificAccentColors, themeSpecificChatWallpapers: themeSpecificChatWallpapers, nightMode: nightMode, bubbleless: !bubbleMode, currentTheme: currentTheme, updatedTheme: { theme in
                     if let theme {
@@ -342,11 +354,11 @@ private enum ThemeSettingsControllerEntry: ItemListNodeEntry {
                     arguments.themeContextAction(false, theme, node, gesture)
                 }, tag: ThemeSettingsEntryTag.theme)
             case let .chatTheme(_, text):
-                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: text, label: "", sectionId: self.section, style: .blocks, action: {
+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, title: text, label: "", sectionId: self.section, style: .blocks, action: {
                     arguments.openThemeSettings()
                 })
             case let .wallpaper(_, text):
-                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: text, label: "", sectionId: self.section, style: .blocks, action: {
+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, title: text, label: "", sectionId: self.section, style: .blocks, action: {
                     arguments.openWallpaperSettings()
                 })
             case let .nameColor(_, text, _, nameColor, profileColor):
@@ -360,27 +372,31 @@ private enum ThemeSettingsControllerEntry: ItemListNodeEntry {
             
                 let colorImage = generateSettingsMenuPeerColorsLabelIcon(colors: colors)
             
-                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: text, label: "", labelStyle: .image(image: colorImage, size: colorImage.size), sectionId: self.section, style: .blocks, action: {
+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, title: text, label: "", labelStyle: .image(image: colorImage, size: colorImage.size), sectionId: self.section, style: .blocks, action: {
                     arguments.openNameColorSettings()
                 })
             case let .bubbleMode(_, title, value):
-                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: title, value: value, sectionId: self.section, style: .blocks, updated: { value in
+                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .russia, title: title, value: value, sectionId: self.section, style: .blocks, updated: { value in
                     arguments.toggleBubbleMode(value)
                 })
+            case let .liquidGlass(_, title, value):
+                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .russia, title: title, value: value, sectionId: self.section, style: .blocks, updated: { value in
+                    arguments.toggleLiquidGlass(value)
+                })
             case let .autoNight(_, title, value, enabled):
-                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: title, value: value, enabled: enabled, sectionId: self.section, style: .blocks, updated: { value in
+                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .russia, title: title, value: value, enabled: enabled, sectionId: self.section, style: .blocks, updated: { value in
                     arguments.toggleNightTheme(value)
                 }, tag: ThemeSettingsEntryTag.nightMode)
             case let .autoNightTheme(_, text, value):
-                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, icon: nil, title: text, label: value, labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, icon: nil, title: text, label: value, labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
                     arguments.openAutoNightTheme()
                 })
             case let .textSize(_, text, value):
-                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, icon: nil, title: text, label: value, labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, icon: nil, title: text, label: value, labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
                     arguments.openTextSize()
                 })
             case let .bubbleSettings(_, text, value):
-                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, icon: nil, title: text, label: value, labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, icon: nil, title: text, label: value, labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
                     arguments.openBubbleSettings()
                 })
             case let .themeListHeader(_, text):
@@ -388,25 +404,25 @@ private enum ThemeSettingsControllerEntry: ItemListNodeEntry {
             case let .iconHeader(_, text):
                 return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
             case let .iconItem(theme, strings, icons, isPremium, value):
-                return ThemeSettingsAppIconItem(theme: theme, strings: strings, systemStyle: .glass, sectionId: self.section, icons: icons, isPremium: isPremium, currentIconName: value, updated: { icon in
+                return ThemeSettingsAppIconItem(theme: theme, strings: strings, systemStyle: .russia, sectionId: self.section, icons: icons, isPremium: isPremium, currentIconName: value, updated: { icon in
                     arguments.selectAppIcon(icon)
                 }, tag: ThemeSettingsEntryTag.icon)
             case .powerSaving:
-                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, icon: nil, title: presentationData.strings.AppearanceSettings_Animations, label: "", labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, icon: nil, title: presentationData.strings.AppearanceSettings_Animations, label: "", labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
                     arguments.openPowerSavingSettings()
                 })
             case .stickersAndEmoji:
-                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, icon: nil, title: presentationData.strings.ChatSettings_StickersAndReactions, label: "", labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .russia, icon: nil, title: presentationData.strings.ChatSettings_StickersAndReactions, label: "", labelStyle: .text, sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
                     arguments.openStickersAndEmoji()
                 })
             case let .otherHeader(_, text):
                 return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
             case let .sendWithCmdEnter(_, title, value):
-                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: title, value: value, sectionId: self.section, style: .blocks, updated: { value in
+                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .russia, title: title, value: value, sectionId: self.section, style: .blocks, updated: { value in
                     arguments.toggleSendWithCmdEnter(value)
                 }, tag: ThemeSettingsEntryTag.sendWithCmdEnter)
             case let .showNextMediaOnTap(_, title, value):
-                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: title, value: value, sectionId: self.section, style: .blocks, updated: { value in
+                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .russia, title: title, value: value, sectionId: self.section, style: .blocks, updated: { value in
                     arguments.toggleShowNextMediaOnTap(value)
                 }, tag: ThemeSettingsEntryTag.tapForNextMedia)
             case let .showNextMediaOnTapInfo(_, text):
@@ -474,6 +490,7 @@ private func themeSettingsControllerEntries(
     if showsBubbleModeSwitch {
         entries.append(.bubbleMode(presentationData.theme, strings.Appearance_BubbleMode, bubbleMode))
     }
+    entries.append(.liquidGlass(presentationData.theme, strings.Appearance_LiquidGlass, RussiaInterfaceSettings.isLiquidGlassEnabled))
     entries.append(.autoNight(presentationData.theme, strings.Appearance_NightTheme, presentationThemeSettings.automaticThemeSwitchSetting.force, !presentationData.autoNightModeTriggered || presentationThemeSettings.automaticThemeSwitchSetting.force))
     let autoNightMode: String
     switch presentationThemeSettings.automaticThemeSwitchSetting.trigger {
@@ -630,6 +647,9 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
             current.automaticThemeSwitchSetting.force = value
             return current
         }).start()
+        presentCrossfadeControllerImpl?(true)
+    }, toggleLiquidGlass: { value in
+        RussiaInterfaceSettings.isLiquidGlassEnabled = value
         presentCrossfadeControllerImpl?(true)
     }, openAutoNightTheme: {
         pushControllerImpl?(themeAutoNightSettingsController(context: context))
@@ -1157,32 +1177,12 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
             themeReference = settings.theme
         }
         
-        var defaultThemes: [PresentationThemeReference] = []
-        if presentationData.autoNightModeTriggered {
-            defaultThemes.append(contentsOf: [.builtin(.nightAccent), .builtin(.night)])
-        } else {
-            defaultThemes.append(contentsOf: [
-                .builtin(.dayClassic),
-                .builtin(.nightAccent),
-                .builtin(.day),
-                .builtin(.night)
-            ])
-        }
+        // Russia Edition: the only theme is the granite/gold/tricolour one; cloud themes are not offered either.
+        let defaultThemes: [PresentationThemeReference] = [.builtin(.night)]
         
-        let cloudThemes: [PresentationThemeReference] = cloudThemes.map { .cloud(PresentationCloudTheme(theme: $0, resolvedWallpaper: nil, creatorAccountId: $0.isCreator ? context.account.id : nil)) }.filter { !removedThemeIndexes.contains($0.index) }
+        let availableThemes = defaultThemes
         
-        var availableThemes = defaultThemes
-        if defaultThemes.first(where: { $0.index == themeReference.index }) == nil && cloudThemes.first(where: { $0.index == themeReference.index }) == nil {
-            availableThemes.append(themeReference)
-        }
-        availableThemes.append(contentsOf: cloudThemes)
-        
-        var chatThemes = cloudThemes.filter { $0.emoticon != nil }
-        if !bubbleMode {
-            chatThemes = bubblelessCarouselThemes(chatThemes: chatThemes)
-        } else {
-            chatThemes.insert(.builtin(.dayClassic), at: 0)
-        }
+        let chatThemes: [PresentationThemeReference] = [.builtin(.night)]
         // The hidden rows slide only on the update where the mode flipped.
         let bubbleModeChanged = previousBubbleMode.swap(bubbleMode).flatMap { $0 != bubbleMode } ?? false
         let showsBubbleModeSwitch = showsBubbleFreeModeSetting(isBubbleFreeModeAvailable: isBubbleFreeModeAvailable(appConfiguration: context.currentAppConfiguration.with { $0 }), isInUse: !bubbleMode)

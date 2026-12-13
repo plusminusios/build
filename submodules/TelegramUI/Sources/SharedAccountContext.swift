@@ -603,8 +603,9 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         let immediateExperimentalUISettingsValue = self.immediateExperimentalUISettingsValue
         let _ = immediateExperimentalUISettingsValue.swap(initialPresentationDataAndSettings.experimentalUISettings)
         
-        // Russia Edition: Liquid Glass is disabled for good; the classic flat glass stays on every device.
-        GlassBackgroundView.useCustomGlassImpl = true
+        // Russia Edition: the Appearance switch decides between native Liquid Glass (default) and the classic 12.0
+        // flat backdrop.
+        RussiaInterfaceSettings.applyToGlass()
         ManagedAudioSessionImpl.respectsSystemRecordingInput = immediateExperimentalUISettingsValue.with({ $0.respectSystemMicrophone })
         MediaEditorVideoExport.forceLegacyStoryWriter = immediateExperimentalUISettingsValue.with({ $0.storyLegacyVideoWriter })
         MediaEditorVideoExport.forceLegacyChatWriter = immediateExperimentalUISettingsValue.with({ $0.chatLegacyVideoWriter })
@@ -615,8 +616,8 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                 let _ = immediateExperimentalUISettingsValue.swap(settings)
                 
                 flatBuffers_checkedGet = settings.checkSerializedData
-                // Russia Edition: never let the experimental setting bring Liquid Glass back.
-                GlassBackgroundView.useCustomGlassImpl = true
+                // Russia Edition: the experimental setting does not decide the glass style; the Appearance switch does.
+                RussiaInterfaceSettings.applyToGlass()
                 ManagedAudioSessionImpl.respectsSystemRecordingInput = settings.respectSystemMicrophone
                 MediaEditorVideoExport.forceLegacyStoryWriter = settings.storyLegacyVideoWriter
                 MediaEditorVideoExport.forceLegacyChatWriter = settings.chatLegacyVideoWriter
@@ -2680,7 +2681,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return ChatHistoryListNodeImpl(
             context: context,
             updatedPresentationData: updatedPresentationData,
-            systemStyle: .glass,
+            systemStyle: .russia,
             chatLocation: chatLocation,
             chatLocationContextHolder: chatLocationContextHolder,
             adMessagesContext: nil,
@@ -5491,7 +5492,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             rank: rank,
             rankRole: rankRole
         )
-        return RankChatPreviewItem(context: context, systemStyle: .glass, theme: theme, componentTheme: theme, strings: strings, sectionId: sectionId, fontSize: fontSize, chatBubbleCorners: chatBubbleCorners, wallpaper: wallpaper, dateTimeFormat: dateTimeFormat, nameDisplayOrder: nameOrder, messageItems: [messageItem])
+        return RankChatPreviewItem(context: context, systemStyle: .russia, theme: theme, componentTheme: theme, strings: strings, sectionId: sectionId, fontSize: fontSize, chatBubbleCorners: chatBubbleCorners, wallpaper: wallpaper, dateTimeFormat: dateTimeFormat, nameDisplayOrder: nameOrder, messageItems: [messageItem])
     }
     
     public func makeTextProcessingScreen(

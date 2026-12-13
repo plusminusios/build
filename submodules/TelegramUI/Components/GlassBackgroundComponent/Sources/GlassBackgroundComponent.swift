@@ -335,7 +335,8 @@ public class GlassBackgroundView: UIView {
         func nativeEffect(isDark: Bool) -> (isClear: Bool, color: UIColor?) {
             switch self.kind {
             case .panel:
-                return (false, UIColor(white: 1.0, alpha: isDark ? 0.025 : 0.1))
+                // Russia Edition: glass panels lean towards the flag's blue instead of a neutral white film.
+                return (false, UIColor(red: 0.0, green: 0.224, blue: 0.651, alpha: isDark ? 0.16 : 0.08))
             case .untinted:
                 return (false, nil)
             case let .custom(style, color):

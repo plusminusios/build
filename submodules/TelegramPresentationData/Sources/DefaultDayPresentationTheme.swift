@@ -52,7 +52,8 @@ public func dateFillNeedsBlur(theme: PresentationTheme, wallpaper: TelegramWallp
 }
 
 public let defaultServiceBackgroundColor = UIColor(rgb: 0x000000, alpha: 0.2)
-public let defaultPresentationTheme = makeDefaultDayPresentationTheme(serviceBackgroundColor: defaultServiceBackgroundColor, day: false, preview: false)
+// Russia Edition: the app opens on the granite theme, never on a light one.
+public let defaultPresentationTheme = makeDefaultDarkPresentationTheme(preview: false)
 public let defaultDayAccentColor = UIColor(rgb: 0x0039a6)
 
 public func customizeDefaultDayTheme(theme: PresentationTheme, editing: Bool, title: String?, accentColor: UIColor?, outgoingAccentColor: UIColor?, backgroundColors: [UInt32], bubbleColors: [UInt32], animateBubbleColors: Bool?, wallpaper forcedWallpaper: TelegramWallpaper? = nil, serviceBackgroundColor: UIColor?) -> PresentationTheme {
@@ -1004,10 +1005,11 @@ public func makeDefaultDayPresentationTheme(extendingThemeReference: Presentatio
         badgeTextColor: UIColor(rgb: 0xffffff)
     )
 
-    let defaultPatternWallpaper: TelegramWallpaper = defaultBuiltinWallpaper(data: .default, colors: defaultBuiltinWallpaperGradientColors.map(\.rgb))
+    // Russia Edition: the tricolour is the chat background in every builtin reference.
+    let defaultPatternWallpaper: TelegramWallpaper = .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0xffffff, 0x0039a6, 0xd52b1e], settings: WallpaperSettings(blur: false, motion: false, intensity: -30)))
 
     let chat = PresentationThemeChat(
-        defaultWallpaper: day ? .color(0xffffff) : defaultPatternWallpaper,
+        defaultWallpaper: defaultPatternWallpaper,
         animateMessageColors: false,
         message: day ? messageDay : message,
         serviceMessage: day ? serviceMessageDay : serviceMessage,
@@ -1103,7 +1105,9 @@ public func makeDefaultDayPresentationTheme(extendingThemeReference: Presentatio
 }
 
 public let legacyBuiltinWallpaperGradientColors: [UIColor] = [
-    UIColor(rgb: 0xd6e2ee)
+    UIColor(rgb: 0xffffff),
+    UIColor(rgb: 0x0039a6),
+    UIColor(rgb: 0xd52b1e)
 ]
 
 public let defaultBuiltinWallpaperGradientColors: [UIColor] = [

@@ -1,4 +1,4 @@
-APP_NAME=Telegram Russia
+APP_NAME=Zovgram
 APP_BUNDLE_ID=fork.telegram.Fork
 APP_SPECIFIC_URL_SCHEME=tgfork
 

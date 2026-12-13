@@ -413,11 +413,12 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
         negativeColor: UIColor(rgb: 0xeb5545)
     )
 
+    // Russia Edition: the page background lets the window's tricolour wash through, so it is present on every screen.
     let list = PresentationThemeList(
-        blocksBackgroundColor: UIColor(rgb: 0x14161f),
-        modalBlocksBackgroundColor: UIColor(rgb: 0x1e2230),
-        plainBackgroundColor: UIColor(rgb: 0x14161f),
-        modalPlainBackgroundColor: UIColor(rgb: 0x1e2230),
+        blocksBackgroundColor: UIColor(rgb: 0x14161f, alpha: 0.86),
+        modalBlocksBackgroundColor: UIColor(rgb: 0x1e2230, alpha: 0.97),
+        plainBackgroundColor: UIColor(rgb: 0x14161f, alpha: 0.86),
+        modalPlainBackgroundColor: UIColor(rgb: 0x1e2230, alpha: 0.97),
         itemPrimaryTextColor: UIColor(rgb: 0xffffff),
         itemSecondaryTextColor: UIColor(rgb: 0x98989e),
         itemDisabledTextColor: UIColor(rgb: 0x8f8f8f),
@@ -483,11 +484,11 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
     let chatList = PresentationThemeChatList(
         backgroundColor: UIColor(rgb: 0x14161f),
         itemSeparatorColor: UIColor(rgb: 0x545458, alpha: 0.55),
-        itemBackgroundColor: UIColor(rgb: 0x14161f),
-        pinnedItemBackgroundColor: UIColor(rgb: 0x1e2230),
-        itemHighlightedBackgroundColor: UIColor(rgb: 0x121212),
-        pinnedItemHighlightedBackgroundColor: UIColor(rgb: 0x2b2b2c),
-        itemSelectedBackgroundColor: UIColor(rgb: 0x1e2230),
+        itemBackgroundColor: UIColor(rgb: 0x14161f, alpha: 0.88),
+        pinnedItemBackgroundColor: UIColor(rgb: 0x1e2230, alpha: 0.94),
+        itemHighlightedBackgroundColor: UIColor(rgb: 0x1e2230, alpha: 0.9),
+        pinnedItemHighlightedBackgroundColor: UIColor(rgb: 0x2b2b2c, alpha: 0.9),
+        itemSelectedBackgroundColor: UIColor(rgb: 0x0039a6, alpha: 0.35),
         titleColor: UIColor(rgb: 0xffffff),
         secretTitleColor: UIColor(rgb: 0x00b12c),
         dateTextColor: UIColor(rgb: 0x8d8e93),
@@ -731,7 +732,8 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
         badgeTextColor:  UIColor(rgb: 0x000000)
     )
 
-    let defaultPatternWallpaper: TelegramWallpaper = defaultBuiltinWallpaper(data: .default, colors: defaultDarkWallpaperGradientColors.map(\.rgb), intensity: -34)
+    // Russia Edition: white-blue-red tricolour instead of the stock pattern.
+    let defaultPatternWallpaper: TelegramWallpaper = .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0xffffff, 0x0039a6, 0xd52b1e], settings: WallpaperSettings(blur: false, motion: false, intensity: -30)))
     
     let chat = PresentationThemeChat(
         defaultWallpaper: defaultPatternWallpaper,

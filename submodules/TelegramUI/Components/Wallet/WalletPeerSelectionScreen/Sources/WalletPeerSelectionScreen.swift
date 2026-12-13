@@ -364,7 +364,7 @@ private final class WalletPeerSelectionScreenComponent: Component {
             case let .moveToGifts(title):
                 return ContactListActionItem(
                     presentationData: ItemListPresentationData(listNode.presentationData),
-                    systemStyle: .glass,
+                    systemStyle: .russia,
                     title: title,
                     icon: .generic(walletMoveActionIcon("Wallet/MoveToGifts")!),
                     actionStyle: .generic,

@@ -7177,6 +7177,8 @@ Sorry for the inconvenience.";
 "Appearance.NightTheme" = "Night Mode";
 "Appearance.BubbleMode" = "Bubble Mode";
 
+"Appearance.LiquidGlass" = "Liquid Glass";
+
 "Map.ETADays_0" = "%@ days";
 "Map.ETADays_1" = "%@ day";
 "Map.ETADays_2" = "%@ days";

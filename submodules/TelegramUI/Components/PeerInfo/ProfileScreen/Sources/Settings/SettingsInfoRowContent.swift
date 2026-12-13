@@ -55,7 +55,7 @@ final class SettingsInfoRowContent: ProfileInfoRowCustomContent {
                 presentationData = presentationData.withUpdated(theme: coloredTheme)
             }
         }
-        let item = InfoListItem(presentationData: ItemListPresentationData(presentationData), systemStyle: .glass, title: state.title, text: state.text, style: .blocks, hasDecorations: false, isWarning: state.isWarning, linkAction: { link in
+        let item = InfoListItem(presentationData: ItemListPresentationData(presentationData), systemStyle: .russia, title: state.title, text: state.text, style: .blocks, hasDecorations: false, isWarning: state.isWarning, linkAction: { link in
             linkAction?(link)
         }, closeAction: nil)
         let params = ListViewItemLayoutParams(width: width, leftInset: 0.0, rightInset: 0.0, availableHeight: 1000.0)
