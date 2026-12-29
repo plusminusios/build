@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""gen.py -- Ninja build generator for compiling the //Telegram:Telegram library graph
+"""gen.py -- Ninja build generator for compiling the //Telegram:Zovgram library graph
 for Mac Catalyst (arm64-apple-ios15.0-macabi) outside Bazel.
 
-Input : targets.json (bazel query deps(//Telegram:Telegram) converted by build_targets.py;
+Input : targets.json (bazel query deps(//Telegram:Zovgram) converted by build_targets.py;
         paths in it refer to the pristine checkout and are rewritten to this working copy).
 Output: build.ninja, modulemaps/<Module>/module.modulemap, params/*.rsp, resources.json
         (all next to this script).  Deterministic; re-runnable; standard library only.
@@ -225,7 +225,7 @@ def load_targets(path):
     with open(path, "r", encoding="utf-8") as f:
         T = json.load(f)
     # A graph generated in another checkout records absolute paths in each Bazel package.
-    main = next((t for t in T if t["label"] == "//Telegram:Telegram"), None)
+    main = next((t for t in T if t["label"] in ("//Telegram:Zovgram", "//Telegram:Telegram")), None)
     graph_root = os.path.dirname(main["package_dir"]) if main else WS
     if graph_root == WS:
         return T
@@ -368,8 +368,8 @@ class Generator:
         for t in T:
             for o in (t.get("outputs") or []) + (t.get("outs") or []):
                 self.outputs_index.setdefault(o, t["label"])
-        self.app = self.by_label.get("//Telegram:Telegram")
-        self.bundle_id = (self.app or {}).get("bundle_id") or "ph.telegra.Telegraph"
+        self.app = self.by_label.get("//Telegram:Zovgram") or self.by_label.get("//Telegram:Telegram")
+        self.bundle_id = (self.app or {}).get("bundle_id") or "ru.zovgram.Zovgram"
 
     # ---------------- overlay ----------------
     def resolve_generated(self, relpath, want_lib=False):

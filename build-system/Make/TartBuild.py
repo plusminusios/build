@@ -1147,11 +1147,11 @@ def remote_build_tart(macos_version, bazel_cache_host, configuration, build_inpu
             shutil.rmtree(artifacts_path)
         session.download_directory(remote_path='/Users/Shared/telegram-ios/build/artifacts', local_path=artifacts_path)
 
-        if os.path.exists(artifacts_path + '/Telegram.ipa'):
+        if os.path.exists(artifacts_path + '/Zovgram.ipa'):
             print('Artifacts have been stored at {}'.format(artifacts_path))
             sys.exit(0)
         else:
-            print('Telegram.ipa not found')
+            print('Zovgram.ipa not found')
             sys.exit(1)
 
 
@@ -1181,11 +1181,11 @@ def remote_deploy_testflight_tart(vm_image: str, ipa_path: str, username: str, p
 
         export DELIVER_ITMSTRANSPORTER_ADDITIONAL_UPLOAD_PARAMETERS="-t DAV"
         export FASTLANE_PASSWORD={password}
-        xcrun altool --upload-app --type ios --file "$HOME/Telegram.ipa" --username {username} --password "@env:FASTLANE_PASSWORD"
+        xcrun altool --upload-app --type ios --file "$HOME/Zovgram.ipa" --username {username} --password "@env:FASTLANE_PASSWORD"
     '''.format(password=shlex.quote(password), username=shlex.quote(username))
 
     with teardown_signal_handlers(), _ephemeral_vm_session(vm_image) as session:
-        session.upload_file(local_path=ipa_path, remote_path='Telegram.ipa')
+        session.upload_file(local_path=ipa_path, remote_path='Zovgram.ipa')
 
         script_fd, script_path = tempfile.mkstemp(suffix='.sh')
         try:

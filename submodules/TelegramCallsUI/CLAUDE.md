@@ -29,7 +29,7 @@ linked weakly and for devices only: `linkopts` in `BUILD`, a `select` on `@build
 
 - `debug_sim_arm64` compiles none of the capture; the compile check is a device build (`--configuration=debug_arm64`),
   and behaviour can only be checked on a device.
-- Check the link: `otool -l` on `Payload/Telegram.app/Frameworks/TelegramUIFramework.framework/TelegramUIFramework`
+  - Check the link: `otool -l` on `Payload/Zovgram.app/Frameworks/TelegramUIFramework.framework/TelegramUIFramework`
   from the device `.ipa` shows ScreenCaptureKit under `LC_LOAD_WEAK_DYLIB` and never `LC_LOAD_DYLIB` (a strong load
   would stop iOS 15–26 from launching the app); the simulator binary references it not at all.
 - `UIBackgroundModes` contains `screen-capture` (generated in `Telegram/BUILD`; `Telegram/Telegram-iOS/Info.plist` is

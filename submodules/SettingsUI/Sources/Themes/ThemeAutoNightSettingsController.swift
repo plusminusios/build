@@ -585,8 +585,8 @@ public func themeAutoNightSettingsController(context: AccountContext) -> ViewCon
     |> map { presentationData, sharedData, cloudThemes, stagingSettings -> (ItemListControllerState, (ItemListNodeState, Any)) in
         let settings = sharedData.entries[ApplicationSpecificSharedDataKeys.presentationThemeSettings]?.get(PresentationThemeSettings.self) ?? PresentationThemeSettings.defaultSettings
         
-        // Russia Edition: the night choice is the same single granite theme.
-        let defaultThemes: [PresentationThemeReference] = [.builtin(.night)]
+        // Automatic mode can switch between branded Zovgram looks only.
+        let defaultThemes: [PresentationThemeReference] = [.builtin(.dayClassic), .builtin(.day), .builtin(.night), .builtin(.nightAccent)]
         let availableThemes = defaultThemes
         
         let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text(presentationData.strings.AutoNightTheme_Title), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))

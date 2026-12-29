@@ -1391,11 +1391,11 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         self.mainContainerNode.backgroundColor = .clear
         
         self.russiaBackgroundLayer.colors = [
-            UIColor(rgb: 0xffffff, alpha: 0.08).cgColor,
-            UIColor(rgb: 0x0039a6, alpha: 0.58).cgColor,
-            UIColor(rgb: 0xd52b1e, alpha: 0.48).cgColor
+            UIColor(rgb: 0xf6f1e4, alpha: 0.05).cgColor,
+            UIColor(rgb: 0x0039a6, alpha: 0.30).cgColor,
+            UIColor(rgb: 0xd52b1e, alpha: 0.18).cgColor
         ]
-        self.russiaBackgroundLayer.locations = [0.0, 0.42, 1.0]
+        self.russiaBackgroundLayer.locations = [0.0, 0.5, 1.0]
         self.russiaBackgroundLayer.startPoint = CGPoint(x: 0.5, y: 0.0)
         self.russiaBackgroundLayer.endPoint = CGPoint(x: 0.5, y: 1.0)
         

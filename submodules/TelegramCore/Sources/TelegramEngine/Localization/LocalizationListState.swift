@@ -21,6 +21,11 @@ func updateLocalizationListStateInteractively(transaction: Transaction, _ f: @es
     transaction.updatePreferencesEntry(key: PreferencesKeys.localizationListState, { current in
         let previous = current?.get(LocalizationListState.self) ?? LocalizationListState.defaultSettings
         var updated = f(previous)
+        // Zovgram exposes Russian as the only interface localization. Keep
+        // this invariant in persisted state so old cached/server entries do
+        // not reappear after the next synchronization.
+        updated.availableOfficialLocalizations = updated.availableOfficialLocalizations.filter { $0.languageCode == "ru" }
+        updated.availableSavedLocalizations = updated.availableSavedLocalizations.filter { $0.languageCode == "ru" }
         var removeOfficialIndices: [Int] = []
         var officialSet = Set<String>()
         for i in 0 ..< updated.availableOfficialLocalizations.count {
@@ -53,7 +58,7 @@ func _internal_synchronizedLocalizationListState(postbox: Postbox, network: Netw
     return network.request(Api.functions.langpack.getLanguages(langPack: ""))
     |> retryRequest
     |> mapToSignal { languages -> Signal<Never, NoError> in
-        let infos: [LocalizationInfo] = languages.map(LocalizationInfo.init(apiLanguage:))
+        let infos: [LocalizationInfo] = languages.map(LocalizationInfo.init(apiLanguage:)).filter { $0.languageCode == "ru" }
         return postbox.transaction { transaction -> Void in
             updateLocalizationListStateInteractively(transaction: transaction, { current in
                 var current = current

@@ -165,7 +165,8 @@ public func dictFromLocalization(_ value: Localization) -> [String: String] {
 }
 
 private func currentDateTimeFormat() -> PresentationDateTimeFormat {
-    let locale = Locale.current
+    // Russia Edition: dates, times and numbers are formatted for Russian whatever the device language is.
+    let locale = Locale(identifier: "ru_RU")
     let dateFormatter = DateFormatter()
     dateFormatter.locale = locale
     dateFormatter.dateStyle = .none
@@ -433,8 +434,8 @@ public func currentPresentationDataAndSettings(accountManager: AccountManager<Te
         
         let dateTimeFormat = currentDateTimeFormat()
         let stringsValue: PresentationStrings
-        if let localizationSettings = localizationSettings {
-            stringsValue = PresentationStrings(primaryComponent: PresentationStrings.Component(languageCode: localizationSettings.primaryComponent.languageCode, localizedName: localizationSettings.primaryComponent.localizedName, pluralizationRulesCode: localizationSettings.primaryComponent.customPluralizationCode, dict: dictFromLocalization(localizationSettings.primaryComponent.localization)), secondaryComponent: localizationSettings.secondaryComponent.flatMap({ PresentationStrings.Component(languageCode: $0.languageCode, localizedName: $0.localizedName, pluralizationRulesCode: $0.customPluralizationCode, dict: dictFromLocalization($0.localization)) }), groupingSeparator: dateTimeFormat.groupingSeparator)
+        if let localizationSettings, localizationSettings.primaryComponent.languageCode == "ru" {
+            stringsValue = PresentationStrings(primaryComponent: PresentationStrings.Component(languageCode: "ru", localizedName: localizationSettings.primaryComponent.localizedName, pluralizationRulesCode: localizationSettings.primaryComponent.customPluralizationCode, dict: dictFromLocalization(localizationSettings.primaryComponent.localization)), secondaryComponent: localizationSettings.secondaryComponent.flatMap({ $0.languageCode == "ru" ? PresentationStrings.Component(languageCode: "ru", localizedName: $0.localizedName, pluralizationRulesCode: $0.customPluralizationCode, dict: dictFromLocalization($0.localization)) : nil }), groupingSeparator: dateTimeFormat.groupingSeparator)
         } else {
             stringsValue = defaultPresentationStrings
         }
@@ -871,8 +872,8 @@ public func updatedPresentationData(accountManager: AccountManager<TelegramAccou
                         
                         let dateTimeFormat = currentDateTimeFormat()
                         let stringsValue: PresentationStrings
-                        if let localizationSettings = localizationSettings {
-                            stringsValue = PresentationStrings(primaryComponent: PresentationStrings.Component(languageCode: localizationSettings.primaryComponent.languageCode, localizedName: localizationSettings.primaryComponent.localizedName, pluralizationRulesCode: localizationSettings.primaryComponent.customPluralizationCode, dict: dictFromLocalization(localizationSettings.primaryComponent.localization)), secondaryComponent: localizationSettings.secondaryComponent.flatMap({ PresentationStrings.Component(languageCode: $0.languageCode, localizedName: $0.localizedName, pluralizationRulesCode: $0.customPluralizationCode, dict: dictFromLocalization($0.localization)) }), groupingSeparator: dateTimeFormat.groupingSeparator)
+                        if let localizationSettings, localizationSettings.primaryComponent.languageCode == "ru" {
+                            stringsValue = PresentationStrings(primaryComponent: PresentationStrings.Component(languageCode: "ru", localizedName: localizationSettings.primaryComponent.localizedName, pluralizationRulesCode: localizationSettings.primaryComponent.customPluralizationCode, dict: dictFromLocalization(localizationSettings.primaryComponent.localization)), secondaryComponent: localizationSettings.secondaryComponent.flatMap({ $0.languageCode == "ru" ? PresentationStrings.Component(languageCode: "ru", localizedName: $0.localizedName, pluralizationRulesCode: $0.customPluralizationCode, dict: dictFromLocalization($0.localization)) : nil }), groupingSeparator: dateTimeFormat.groupingSeparator)
                         } else {
                             stringsValue = defaultPresentationStrings
                         }
@@ -900,8 +901,8 @@ private func bubblelessPresentationData(mediaBox: MediaBox, themeSettings: Prese
     
     let dateTimeFormat = currentDateTimeFormat()
     let stringsValue: PresentationStrings
-    if let localizationSettings = localizationSettings {
-        stringsValue = PresentationStrings(primaryComponent: PresentationStrings.Component(languageCode: localizationSettings.primaryComponent.languageCode, localizedName: localizationSettings.primaryComponent.localizedName, pluralizationRulesCode: localizationSettings.primaryComponent.customPluralizationCode, dict: dictFromLocalization(localizationSettings.primaryComponent.localization)), secondaryComponent: localizationSettings.secondaryComponent.flatMap({ PresentationStrings.Component(languageCode: $0.languageCode, localizedName: $0.localizedName, pluralizationRulesCode: $0.customPluralizationCode, dict: dictFromLocalization($0.localization)) }), groupingSeparator: dateTimeFormat.groupingSeparator)
+    if let localizationSettings, localizationSettings.primaryComponent.languageCode == "ru" {
+        stringsValue = PresentationStrings(primaryComponent: PresentationStrings.Component(languageCode: "ru", localizedName: localizationSettings.primaryComponent.localizedName, pluralizationRulesCode: localizationSettings.primaryComponent.customPluralizationCode, dict: dictFromLocalization(localizationSettings.primaryComponent.localization)), secondaryComponent: localizationSettings.secondaryComponent.flatMap({ $0.languageCode == "ru" ? PresentationStrings.Component(languageCode: "ru", localizedName: $0.localizedName, pluralizationRulesCode: $0.customPluralizationCode, dict: dictFromLocalization($0.localization)) : nil }), groupingSeparator: dateTimeFormat.groupingSeparator)
     } else {
         stringsValue = defaultPresentationStrings
     }
@@ -962,17 +963,17 @@ public func themeDisplayName(strings: PresentationStrings, reference: Presentati
     case let .builtin(theme):
         switch theme {
         case .dayClassic:
-            name = strings.Appearance_ThemeCarouselClassic
+            name = "Zovgram Светлый"
         case .day:
-            name = strings.Appearance_ThemeCarouselDay
+            name = "Zovgram Лазурный"
         case .night:
-            name = strings.Appearance_ThemeCarouselNewNight
+            name = "Zovgram Полночь"
         case .nightAccent:
-            name = strings.Appearance_ThemeCarouselTintedNight
+            name = "Zovgram Рубин"
         case .neutral:
-            name = strings.Appearance_ThemeCarouselNeutral
+            name = "Zovgram Светлый"
         case .neutralNight:
-            name = strings.Appearance_ThemeCarouselNeutralNight
+            name = "Zovgram Полночь"
         }
     case let .local(theme):
         name = theme.title

@@ -3,6 +3,29 @@ import Postbox
 internal import TelegramApi
 import SwiftSignalKit
 
+func zovgramLocalizationSettings(_ settings: LocalizationSettings?) -> LocalizationSettings {
+    if let settings, settings.primaryComponent.languageCode == "ru" {
+        return LocalizationSettings(
+            primaryComponent: LocalizationComponent(
+                languageCode: "ru",
+                localizedName: settings.primaryComponent.localizedName.isEmpty ? "Русский" : settings.primaryComponent.localizedName,
+                localization: settings.primaryComponent.localization,
+                customPluralizationCode: "ru"
+            ),
+            secondaryComponent: nil
+        )
+    }
+    return LocalizationSettings(
+        primaryComponent: LocalizationComponent(
+            languageCode: "ru",
+            localizedName: "Русский",
+            localization: Localization(version: 0, entries: []),
+            customPluralizationCode: "ru"
+        ),
+        secondaryComponent: nil
+    )
+}
+
 func _internal_currentlySuggestedLocalization(network: Network, extractKeys: [String]) -> Signal<SuggestedLocalizationInfo?, NoError> {
     return network.request(Api.functions.help.getConfig())
     |> retryRequest
@@ -10,7 +33,7 @@ func _internal_currentlySuggestedLocalization(network: Network, extractKeys: [St
         switch result {
         case let .config(configData):
             let suggestedLangCode = configData.suggestedLangCode
-            if let suggestedLangCode = suggestedLangCode {
+            if let suggestedLangCode = suggestedLangCode, suggestedLangCode == "ru" {
                 return _internal_suggestedLocalizationInfo(network: network, languageCode: suggestedLangCode, extractKeys: extractKeys) |> map(Optional.init)
             } else {
                 return .single(nil)
@@ -20,6 +43,9 @@ func _internal_currentlySuggestedLocalization(network: Network, extractKeys: [St
 }
 
 func _internal_suggestedLocalizationInfo(network: Network, languageCode: String, extractKeys: [String]) -> Signal<SuggestedLocalizationInfo, NoError> {
+    guard languageCode == "ru" else {
+        return .complete()
+    }
     return combineLatest(network.request(Api.functions.langpack.getLanguages(langPack: "")), network.request(Api.functions.langpack.getStrings(langPack: "", langCode: languageCode, keys: extractKeys)))
         |> retryRequest
         |> map { languages, strings -> SuggestedLocalizationInfo in
@@ -37,7 +63,7 @@ func _internal_suggestedLocalizationInfo(network: Network, languageCode: String,
                         entries.append(.string(key: key, value: ""))
                 }
             }
-            let infos: [LocalizationInfo] = languages.map(LocalizationInfo.init(apiLanguage:))
+            let infos: [LocalizationInfo] = languages.map(LocalizationInfo.init(apiLanguage:)).filter { $0.languageCode == "ru" }
             return SuggestedLocalizationInfo(languageCode: languageCode, extractedEntries: entries, availableLocalizations: infos)
         }
 }
@@ -47,7 +73,7 @@ func _internal_availableLocalizations(postbox: Postbox, network: Network, allowC
     if allowCached {
         cached = postbox.transaction { transaction -> Signal<[LocalizationInfo], NoError> in
             if let entry = transaction.retrieveItemCacheEntry(id: ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.cachedAvailableLocalizations, key: ValueBoxKey(length: 0)))?.get(CachedLocalizationInfos.self) {
-                return .single(entry.list)
+                return .single(entry.list.filter { $0.languageCode == "ru" })
             }
             return .complete()
         } |> switchToLatest
@@ -57,7 +83,7 @@ func _internal_availableLocalizations(postbox: Postbox, network: Network, allowC
     let remote = network.request(Api.functions.langpack.getLanguages(langPack: ""))
     |> retryRequest
     |> mapToSignal { languages -> Signal<[LocalizationInfo], NoError> in
-        let infos: [LocalizationInfo] = languages.map(LocalizationInfo.init(apiLanguage:))
+        let infos: [LocalizationInfo] = languages.map(LocalizationInfo.init(apiLanguage:)).filter { $0.languageCode == "ru" }
         return postbox.transaction { transaction -> [LocalizationInfo] in
             if let entry = CodableEntry(CachedLocalizationInfos(list: infos)) {
                 transaction.putItemCacheEntry(id: ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.cachedAvailableLocalizations, key: ValueBoxKey(length: 0)), entry: entry)
@@ -109,16 +135,20 @@ public enum DownloadAndApplyLocalizationError {
 }
 
 func _internal_downloadAndApplyLocalization(accountManager: AccountManager<TelegramAccountManagerTypes>, postbox: Postbox, network: Network, languageCode: String) -> Signal<Void, DownloadAndApplyLocalizationError> {
+    guard languageCode == "ru" else {
+        return .fail(.generic)
+    }
     return _internal_requestLocalizationPreview(network: network, identifier: languageCode)
     |> mapError { _ -> DownloadAndApplyLocalizationError in
         return .generic
     }
-    |> mapToSignal { preview -> Signal<Void, DownloadAndApplyLocalizationError> in
-        var primaryAndSecondaryLocalizations: [Signal<Localization, DownloadLocalizationError>] = []
-        primaryAndSecondaryLocalizations.append(_internal_downloadLocalization(network: network, languageCode: preview.languageCode))
-        if let secondaryCode = preview.baseLanguageCode {
-            primaryAndSecondaryLocalizations.append(_internal_downloadLocalization(network: network, languageCode: secondaryCode))
-        }
+        |> mapToSignal { preview -> Signal<Void, DownloadAndApplyLocalizationError> in
+            guard preview.languageCode == "ru" else {
+                return .fail(.generic)
+            }
+            let primaryAndSecondaryLocalizations: [Signal<Localization, DownloadLocalizationError>] = [
+                _internal_downloadLocalization(network: network, languageCode: preview.languageCode)
+            ]
         return combineLatest(primaryAndSecondaryLocalizations)
         |> mapError { _ -> DownloadAndApplyLocalizationError in
             return .generic
@@ -127,13 +157,9 @@ func _internal_downloadAndApplyLocalization(accountManager: AccountManager<Teleg
             guard let primaryLocalization = components.first else {
                 return .fail(.generic)
             }
-            var secondaryComponent: LocalizationComponent?
-            if let secondaryCode = preview.baseLanguageCode, components.count > 1 {
-                secondaryComponent = LocalizationComponent(languageCode: secondaryCode, localizedName: "", localization: components[1], customPluralizationCode: nil)
-            }
             return accountManager.transaction { transaction -> Signal<Void, DownloadAndApplyLocalizationError> in
                 transaction.updateSharedData(SharedDataKeys.localizationSettings, { _ in
-                    return PreferencesEntry(LocalizationSettings(primaryComponent: LocalizationComponent(languageCode: preview.languageCode, localizedName: preview.localizedTitle, localization: primaryLocalization, customPluralizationCode: preview.customPluralizationCode), secondaryComponent: secondaryComponent))
+                    return PreferencesEntry(LocalizationSettings(primaryComponent: LocalizationComponent(languageCode: "ru", localizedName: preview.localizedTitle, localization: primaryLocalization, customPluralizationCode: preview.customPluralizationCode), secondaryComponent: nil))
                 })
                 
                 return postbox.transaction { transaction -> Signal<Void, DownloadAndApplyLocalizationError> in

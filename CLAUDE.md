@@ -169,15 +169,15 @@ change), and anything that needs no iOS runs natively on the Mac.
 ```sh
 K3=4483DD69-685A-4FE1-89BE-65F992C271F2   # iPhone 18 Pro K3 (use the dedicated K-sims, not the shared default)
 # K1=03A7DA9C-1832-49B8-9858-2F54F2FB5A04, K2=E643A78E-DB62-4DA4-9F54-BD0836F434AF (both iPhone 18 Pro).
-BUNDLE=ph.telegra.Telegraph
+BUNDLE=ru.zovgram.Zovgram
 # Fresh build output: go through `bazel-bin`, which bazel repoints at the LAST build's configuration.
 # Never `find` under `bazel-out`: it keeps every configuration ever built, so `… | head -1` can return a
 # stale *device* archive, which copies fine and then refuses to launch ("request was denied by service
 # delegate (SBMainWorkspace)"); `lipo -archs` can't tell device from simulator arm64.
-# Source the .ipa, never `Telegram_archive-root/` (see below): the .ipa is rewritten every build.
+# Source the .ipa, never `Zovgram_archive-root/` (see below): the .ipa is rewritten every build.
 STAGE=$(mktemp -d)
-unzip -q -o bazel-bin/Telegram/Telegram.ipa -d "$STAGE"
-SRC="$STAGE/Payload/Telegram.app"
+unzip -q -o bazel-bin/Telegram/Zovgram.ipa -d "$STAGE"
+SRC="$STAGE/Payload/Zovgram.app"
 DEST="$(xcrun simctl get_app_container "$K3" "$BUNDLE" app)"   # installed bundle path
 # GUARD before the destructive rm: never rm the installed app unless SRC actually resolved,
 # or a failed cp leaves the sim with NO app installed (relaunch then fails).
@@ -190,12 +190,12 @@ xcrun simctl launch "$K3" "$BUNDLE"
 
 The sim ignores code signing, so the unsigned bundle runs fine.
 
-**`Telegram_archive-root/` goes stale silently — do not install from it.** It is written by the
+**`Zovgram_archive-root/` goes stale silently — do not install from it.** It is written by the
 Make.py wrapper's post-build packaging, which re-runs only when the packaging action is not a cache hit, so after an
-incremental build it still holds a PREVIOUS build's binaries while `bazel-bin/Telegram/Telegram.ipa` is rewritten.
+incremental build it still holds a PREVIOUS build's binaries while `bazel-bin/Telegram/Zovgram.ipa` is rewritten.
 Nothing shows it: bazel stamps `Jan 1 1980` on everything there (mtime is useless), and the stale bundle launches and
 behaves normally, as older code than the source you are reading. If you ever do copy from archive-root, verify first:
-`md5 -q .../Telegram_archive-root/Payload/Telegram.app/Frameworks/TelegramUIFramework.framework/TelegramUIFramework`
+`md5 -q .../Zovgram_archive-root/Payload/Zovgram.app/Frameworks/TelegramUIFramework.framework/TelegramUIFramework`
 against the same path unzipped out of the `.ipa`, and treat a mismatch as stale.
 
 (The older framework-only `cp` of `TelegramUIFramework` still works and is faster, but prefer the
@@ -222,7 +222,7 @@ Telegram's log files (app and call logs) live in the app group container, which 
 cannot read (it allows only `Library`, `Documents` and `tmp`). A debug build launched with `TG_LOG_TO_CONSOLE=1` prints
 the app log and the calls' WebRTC log to stdout instead, which `devicectl` streams:
 `xcrun devicectl device process launch --console --terminate-existing --device <udid> -e '{"TG_LOG_TO_CONSOLE":"1"}'
-ph.telegra.Telegraph > log.txt` (debug builds only: `AppDelegate`, `installConsoleCallLogSinkIfRequested`).
+ru.zovgram.Zovgram > log.txt` (debug builds only: `AppDelegate`, `installConsoleCallLogSinkIfRequested`).
 
 ### Visual features and animations: verify from recorded frames
 

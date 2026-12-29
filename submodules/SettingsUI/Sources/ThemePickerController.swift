@@ -988,12 +988,12 @@ public func themePickerController(context: AccountContext, focusOnItemTag: Theme
             rightNavigationButton = nil
         }
         
-        // Russia Edition: only the granite theme exists.
-        let defaultThemes: [PresentationThemeReference] = [.builtin(.night)]
+        // Show the branded palette set and omit ordinary Telegram themes.
+        let defaultThemes: [PresentationThemeReference] = [.builtin(.dayClassic), .builtin(.day), .builtin(.night), .builtin(.nightAccent)]
         
         let availableThemes = defaultThemes
         
-        let chatThemes: [PresentationThemeReference] = [.builtin(.night)]
+        let chatThemes: [PresentationThemeReference] = defaultThemes
         
         let nightMode = nightModePreview || presentationData.autoNightModeTriggered
         

@@ -9,7 +9,7 @@ concurrency:
 
 jobs:
   build:
-    name: Telegram Russia Edition (unsigned)
+    name: Zovgram (unsigned)
     runs-on: macos-15
     timeout-minutes: 350
 
@@ -67,14 +67,14 @@ jobs:
           API_HASH="${TELEGRAM_API_HASH:-00000000000000000000000000000000}"
           cat > build-system/ci-configuration.json <<JSON
           {
-            "bundle_id": "ru.telegramrussia.Telegram",
+            "bundle_id": "ru.zovgram.Zovgram",
             "api_id": "${API_ID}",
             "api_hash": "${API_HASH}",
             "team_id": "0000000000",
             "is_internal_build": "true",
             "is_appstore_build": "false",
             "appstore_id": "0",
-            "app_specific_url_scheme": "tg",
+            "app_specific_url_scheme": "zovgram",
             "premium_iap_product_id": "",
             "enable_siri": false,
             "enable_icloud": false
@@ -150,9 +150,23 @@ jobs:
           signing_id = sys.argv[3]
           profiles_dir = Path("build-system/fake-codesigning/profiles")
 
+          bundle_id = "ru.zovgram.Zovgram"
+          old_bundle_id = "ru.telegramrussia.Telegram"
           for p in sorted(profiles_dir.glob("*.mobileprovision")):
               raw_xml = subprocess.check_output(["security", "cms", "-D", "-i", str(p)])
               data = plistlib.loads(raw_xml)
+              data["AppIDName"] = "Zovgram"
+              data["Name"] = data.get("Name", "").replace("Telegram Russia", "Zovgram")
+              entitlements = data.get("Entitlements", {})
+              for key in ("application-identifier", "com.apple.application-identifier"):
+                  if key in entitlements:
+                      entitlements[key] = entitlements[key].replace(old_bundle_id, bundle_id)
+              if "com.apple.security.application-groups" in entitlements:
+                  entitlements["com.apple.security.application-groups"] = [
+                      group.replace("group." + old_bundle_id, "group." + bundle_id)
+                      for group in entitlements["com.apple.security.application-groups"]
+                  ]
+              data["Entitlements"] = entitlements
               data["DeveloperCertificates"] = [cert_der]
               data.pop("DER-Encoded-Profile", None)
               with tempfile.NamedTemporaryFile(suffix=".plist", delete=False) as tf:
@@ -209,26 +223,26 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/Payload
-          rm -rf build/Payload/Telegram.app
+          rm -rf build/Payload/Zovgram.app
           IPA_SRC="$(find build/artifacts -maxdepth 3 -name '*.ipa' | head -n 1)"
           echo "Found IPA: ${IPA_SRC}"
           test -n "${IPA_SRC}"
           rm -rf build/ipa
           unzip -q -o "${IPA_SRC}" -d build/ipa
-          cp -R build/ipa/Payload/Telegram.app build/Payload/Telegram.app
-          find build/Payload/Telegram.app -type d -name '_CodeSignature' -prune -exec rm -rf {} +
-          find build/Payload/Telegram.app -type d -name 'SC_Info' -prune -exec rm -rf {} +
-          find build/Payload/Telegram.app -name 'embedded.mobileprovision' -delete
-          find build/Payload/Telegram.app -name '*.dylib' -print0 | xargs -0 -I{} /usr/bin/codesign --remove-signature {} 2>/dev/null || true
+          cp -R build/ipa/Payload/Zovgram.app build/Payload/Zovgram.app
+          find build/Payload/Zovgram.app -type d -name '_CodeSignature' -prune -exec rm -rf {} +
+          find build/Payload/Zovgram.app -type d -name 'SC_Info' -prune -exec rm -rf {} +
+          find build/Payload/Zovgram.app -name 'embedded.mobileprovision' -delete
+          find build/Payload/Zovgram.app -name '*.dylib' -print0 | xargs -0 -I{} /usr/bin/codesign --remove-signature {} 2>/dev/null || true
           cd build
-          rm -f Telegram-Russia-Edition-unsigned.ipa
-          zip -qry Telegram-Russia-Edition-unsigned.ipa Payload
-          ls -lh Telegram-Russia-Edition-unsigned.ipa
+          rm -f Zovgram-unsigned.ipa
+          zip -qry Zovgram-unsigned.ipa Payload
+          ls -lh Zovgram-unsigned.ipa
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Telegram-Russia-Edition-unsigned
+          name: Zovgram-unsigned
           path: build/*-unsigned.ipa
           archive: false
           retention-days: 14

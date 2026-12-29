@@ -41,7 +41,18 @@ public func formatWithArgumentRanges(_ value: String, _ ranges: [(Int, NSRange)]
     return (result as String, resultingRanges)
 }
 
-public let defaultPresentationStrings = PresentationStrings(primaryComponent: PresentationStrings.Component(languageCode: "en", localizedName: "English", pluralizationRulesCode: nil, dict: NSDictionary(contentsOf: URL(fileURLWithPath: getAppBundle().path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: "en")!)) as! [String : String]), secondaryComponent: nil, groupingSeparator: "")
+// Russia Edition: the bundle carries the Russian interface only, and it is what the app uses before (and instead of)
+// any server-provided localization.
+private func loadDefaultPresentationStrings() -> PresentationStrings {
+    let bundle = getAppBundle()
+    let path = bundle.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: "ru")
+        ?? bundle.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: "Base")
+        ?? bundle.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: "en")
+    let dict = path.flatMap({ NSDictionary(contentsOf: URL(fileURLWithPath: $0)) as? [String: String] }) ?? [:]
+    return PresentationStrings(primaryComponent: PresentationStrings.Component(languageCode: "ru", localizedName: "Русский", pluralizationRulesCode: "ru", dict: dict), secondaryComponent: nil, groupingSeparator: "")
+}
+
+public let defaultPresentationStrings = loadDefaultPresentationStrings()
 
 public func dataSizeString(_ size: Int, forceDecimal: Bool = false, compact: Bool = false, formatting: DataSizeStringFormatting) -> String {
     return dataSizeString(Int64(size), forceDecimal: forceDecimal, compact: compact, formatting: formatting)

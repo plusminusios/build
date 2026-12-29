@@ -34,8 +34,8 @@ import time
 LINE = re.compile(r'^\[LaunchSync\] \S+ \S+ (.*)$')
 MILESTONES = ['postboxOpened', 'networkCreated', 'primaryReady', 'accountsPublished', 'masterAlways', 'masterClient',
               'connectionResumed', 'connected', 'titleCleared', 'idle']
-BUNDLE = 'ph.telegra.Telegraph'
-GROUP = 'group.ph.telegra.Telegraph'
+BUNDLE = 'ru.zovgram.Zovgram'
+GROUP = 'group.ru.zovgram.Zovgram'
 
 
 class Launch:

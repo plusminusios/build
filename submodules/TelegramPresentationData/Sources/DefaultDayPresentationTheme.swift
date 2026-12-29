@@ -1005,8 +1005,9 @@ public func makeDefaultDayPresentationTheme(extendingThemeReference: Presentatio
         badgeTextColor: UIColor(rgb: 0xffffff)
     )
 
-    // Russia Edition: the tricolour is the chat background in every builtin reference.
-    let defaultPatternWallpaper: TelegramWallpaper = .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0xffffff, 0x0039a6, 0xd52b1e], settings: WallpaperSettings(blur: false, motion: false, intensity: -30)))
+    // Russia Edition: the tricolour is the chat background in every builtin reference. The deep granite/blue/crimson
+    // version keeps bubbles and white text readable.
+    let defaultPatternWallpaper: TelegramWallpaper = .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0x232a3a, 0x123a7a, 0x4a1b20], settings: WallpaperSettings(blur: false, motion: false, intensity: -40)))
 
     let chat = PresentationThemeChat(
         defaultWallpaper: defaultPatternWallpaper,

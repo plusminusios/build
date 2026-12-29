@@ -1,17 +1,17 @@
 # Embedded-build variant of project.yml.
 #
-# Used by tools/export-sources.sh to generate the xcodeproj that the Telegram
+# Used by tools/export-sources.sh to generate the xcodeproj that the Zovgram
 # iOS Bazel build (apple_prebuilt_watchos_application) compiles with
 # `xcodebuild -configuration Release`. Differs from project.yml deliberately:
 #   - watchOS app target only (no watchapp2-container, no test/snapshot targets)
-#   - bundle id ph.telegra.Telegraph.watchkitapp, a companion of ph.telegra.Telegraph
+#   - bundle id ru.zovgram.Zovgram.watchkitapp, a companion of ru.zovgram.Zovgram
 #   - signing disabled here; the Bazel rule codesigns the output
 #   - no SnapshotPreviews (preview/test tooling must not ship)
 # Keep `packages`, `deploymentTarget`, sources and the Info.plist path in sync
 # with project.yml. Do NOT add the container target or SnapshotPreviews here.
 name: tgwatch
 options:
-  bundleIdPrefix: ph.telegra   # ph.telegra.Telegraph.watchkitapp, child of the main Telegram app id
+  bundleIdPrefix: ru.zovgram   # ru.zovgram.Zovgram.watchkitapp, child of the main Zovgram app id
   developmentLanguage: en
   deploymentTarget:
     watchOS: "26.0"
@@ -51,14 +51,14 @@ targets:
     info:
       path: tgwatch Watch App/Info.plist
       properties:
-        CFBundleDisplayName: Telegram
+        CFBundleDisplayName: Zovgram
         CFBundleIconName: AppIcon
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
-        WKCompanionAppBundleIdentifier: ph.telegra.Telegraph
+        WKCompanionAppBundleIdentifier: ru.zovgram.Zovgram
         # Intentional: keeps the watch app independently installable on the watch
-        # while still shipping inside the Telegram IPA. Do not change to false.
+        # while still shipping inside the Zovgram IPA. Do not change to false.
         WKRunsIndependentlyOfCompanionApp: true
         TG_API_ID: $(TG_API_ID)
         TG_API_HASH: $(TG_API_HASH)
@@ -68,7 +68,7 @@ targets:
         NSLocationWhenInUseUsageDescription: Share your current location in chats.
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: ph.telegra.Telegraph.watchkitapp
+        PRODUCT_BUNDLE_IDENTIFIER: ru.zovgram.Zovgram.watchkitapp
         DEVELOPMENT_TEAM: C67CF9S4VU
         TARGETED_DEVICE_FAMILY: "4"
         GENERATE_INFOPLIST_FILE: "NO"

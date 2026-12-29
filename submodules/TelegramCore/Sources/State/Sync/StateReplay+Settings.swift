@@ -79,6 +79,9 @@ extension ReplayContext {
     }
     
     func applyUpdateLangPack(_ langCode: String, _ difference: Api.LangPackDifference?) {
+        guard langCode == "ru" else {
+            return
+        }
         if let difference = difference {
             if langPackDifferences[langCode] == nil {
                 langPackDifferences[langCode] = []

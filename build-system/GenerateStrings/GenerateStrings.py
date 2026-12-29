@@ -485,7 +485,12 @@ static NSString * _Nonnull getSingle(_PresentationStrings * _Nullable strings, N
         static NSDictionary<NSString *, NSString *> *fallbackDict = nil;
         static dispatch_once_t onceToken;
         dispatch_once(&onceToken, ^{
-            NSString *lprojPath = [getAppBundle() pathForResource:@"en" ofType:@"lproj"];
+            NSString *lprojPath = [getAppBundle() pathForResource:@"ru" ofType:@"lproj"];
+            if (!lprojPath) {
+                // The app ships Russian only; an English folder is never included, but keep a harmless fallback for
+                // previews and tests that build PresentationStrings on their own.
+                lprojPath = [getAppBundle() pathForResource:@"en" ofType:@"lproj"];
+            }
             if (!lprojPath) {
                 return;
             }

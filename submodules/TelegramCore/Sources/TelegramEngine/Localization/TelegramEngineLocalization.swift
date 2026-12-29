@@ -22,10 +22,16 @@ public extension TelegramEngine {
         }
 
         public func suggestedLocalizationInfo(languageCode: String, extractKeys: [String]) -> Signal<SuggestedLocalizationInfo, NoError> {
+            guard languageCode == "ru" else {
+                return .complete()
+            }
             return _internal_suggestedLocalizationInfo(network: self.account.network, languageCode: languageCode, extractKeys: extractKeys)
         }
 
         public func requestLocalizationPreview(identifier: String) -> Signal<LocalizationInfo, RequestLocalizationPreviewError> {
+            guard identifier == "ru" else {
+                return .fail(.generic)
+            }
             return _internal_requestLocalizationPreview(network: self.account.network, identifier: identifier)
         }
 

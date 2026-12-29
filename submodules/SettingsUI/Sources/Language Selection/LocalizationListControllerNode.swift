@@ -204,7 +204,7 @@ private final class LocalizationListSearchContainerNode: SearchDisplayController
                 let normalizedQuery = query.folding(options: [.diacriticInsensitive, .widthInsensitive, .caseInsensitive], locale: nil)
                 var result: [LocalizationInfo] = []
                 var uniqueIds = Set<String>()
-                for info in listState.availableSavedLocalizations + listState.availableOfficialLocalizations {
+                for info in listState.availableSavedLocalizations + listState.availableOfficialLocalizations where info.languageCode == "ru" {
                     let title = info.title.folding(options: [.diacriticInsensitive, .widthInsensitive, .caseInsensitive], locale: nil)
                     let localizedTitle = info.localizedTitle.folding(options: [.diacriticInsensitive, .widthInsensitive, .caseInsensitive], locale: nil)
 
@@ -444,7 +444,7 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
                     if let settings = transaction.getSharedData(SharedDataKeys.localizationSettings)?.get(LocalizationSettings.self) {
                         if settings.primaryComponent.languageCode == id {
                             for item in state.availableOfficialLocalizations {
-                                if item.languageCode == "en" {
+                                if item.languageCode == "ru" {
                                     return item
                                 }
                             }
@@ -552,8 +552,11 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
                 }
             }
             
-            if !localizationListState.availableOfficialLocalizations.isEmpty {
-                strongSelf.currentListState = localizationListState
+            let russianOfficialLocalizations = localizationListState.availableOfficialLocalizations.filter { $0.languageCode == "ru" }
+            let russianSavedLocalizations = localizationListState.availableSavedLocalizations.filter { $0.languageCode == "ru" }
+            let russianLocalizationListState = LocalizationListState(availableOfficialLocalizations: russianOfficialLocalizations, availableSavedLocalizations: russianSavedLocalizations)
+            if !russianOfficialLocalizations.isEmpty {
+                strongSelf.currentListState = russianLocalizationListState
                 
                 if translateButtonAvailable || chatTranslationAvailable {
                     entries.append(.translateTitle(text: presentationData.strings.Localization_TranslateMessages.uppercased()))
@@ -595,7 +598,7 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
                     }
                 }
                 
-                let availableSavedLocalizations = localizationListState.availableSavedLocalizations.filter({ info in !localizationListState.availableOfficialLocalizations.contains(where: { $0.languageCode == info.languageCode }) })
+                let availableSavedLocalizations = russianSavedLocalizations.filter({ info in !russianOfficialLocalizations.contains(where: { $0.languageCode == info.languageCode }) })
                 if availableSavedLocalizations.isEmpty {
                     updateCanStartEditing(nil)
                 } else {
@@ -613,7 +616,7 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
                 } else {
                     entries.append(.localizationTitle(text: presentationData.strings.Localization_InterfaceLanguage.uppercased(), section: LanguageListSection.official.rawValue))
                 }
-                for info in localizationListState.availableOfficialLocalizations {
+                for info in russianOfficialLocalizations {
                     if existingIds.contains(info.languageCode) {
                         continue
                     }
@@ -626,7 +629,7 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
                 }
             }
             
-            let previousState = previousState.swap(localizationListState)
+            let previousState = previousState.swap(russianLocalizationListState)
             
             let previousEntriesAndPresentationData = previousEntriesHolder.swap((entries, presentationData.theme, presentationData.strings))
             let transition = preparedLanguageListNodeTransition(presentationData: presentationData, from: previousEntriesAndPresentationData?.0 ?? [], to: entries, openSearch: openSearch, toggleShowTranslate: { value in
@@ -659,7 +662,7 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
                     controller?.replace(with: c)
                 }
                 strongSelf.push(controller)
-            }, firstTime: previousEntriesAndPresentationData == nil, isLoading: entries.isEmpty, forceUpdate: previousEntriesAndPresentationData?.1 !== presentationData.theme || previousEntriesAndPresentationData?.2 !== presentationData.strings, animated: (previousEntriesAndPresentationData?.0.count ?? 0) != entries.count, crossfade: (previousState == nil || previousState!.availableOfficialLocalizations.isEmpty) != localizationListState.availableOfficialLocalizations.isEmpty)
+            }, firstTime: previousEntriesAndPresentationData == nil, isLoading: entries.isEmpty, forceUpdate: previousEntriesAndPresentationData?.1 !== presentationData.theme || previousEntriesAndPresentationData?.2 !== presentationData.strings, animated: (previousEntriesAndPresentationData?.0.count ?? 0) != entries.count, crossfade: (previousState == nil || previousState!.availableOfficialLocalizations.isEmpty) != russianLocalizationListState.availableOfficialLocalizations.isEmpty)
             strongSelf.enqueueTransition(transition)
         })
         self.updatedDisposable = context.engine.localization.synchronizedLocalizationListState().start()

@@ -65,7 +65,7 @@ final class ChatListRichTextPreviewTests: XCTestCase {
 
     func testLocalizationResourcesAvailable() {
         XCTAssertNotNil(getAppBundle().path(forResource: "PresentationStrings", ofType: "data"))
-        XCTAssertNotNil(getAppBundle().path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: "en"))
+        XCTAssertNotNil(getAppBundle().path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: "ru"))
     }
 
     func testFirstNonemptyCandidateWins() {

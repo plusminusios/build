@@ -36,8 +36,7 @@ public final class AuthorizationSequenceSplashController: ViewController {
         self.account = account
         self.theme = theme
         
-        self.suggestedLocalization.set(.single(nil)
-        |> then(TelegramEngineUnauthorized(account: self.account).localization.currentlySuggestedLocalization(extractKeys: ["Login.ContinueWithLocalization"])))
+        self.suggestedLocalization.set(.single(nil))
         let suggestedLocalization = self.suggestedLocalization
         
         let localizationSignal = SSignal(generator: { subscriber in
@@ -79,7 +78,7 @@ public final class AuthorizationSequenceSplashController: ViewController {
             return defaultPresentationStrings.Items_NOfM("\(page)", "\(count)").string
         }
 
-        self.startButton = SolidRoundedButtonNode(title: "Start Messaging", theme: SolidRoundedButtonTheme(theme: theme), glass: false, height: 50.0, cornerRadius: 50.0 * 0.5, isShimmering: true)
+        self.startButton = SolidRoundedButtonNode(title: defaultPresentationStrings.Tour_StartButton, theme: SolidRoundedButtonTheme(theme: theme), glass: false, height: 50.0, cornerRadius: 50.0 * 0.5, isShimmering: true)
         self.startButton.accessibilityIdentifier = "Auth.Welcome.StartButton"
 
         super.init(navigationBarPresentationData: nil)
@@ -220,7 +219,7 @@ public final class AuthorizationSequenceSplashController: ViewController {
             if let current = transaction.getSharedData(SharedDataKeys.localizationSettings)?.get(LocalizationSettings.self) {
                 return current.primaryComponent.languageCode
             } else {
-                return "en"
+                return "ru"
             }
         }
         let suggestedCode = self.suggestedLocalization.get()

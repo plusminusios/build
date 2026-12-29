@@ -133,11 +133,8 @@ func getLocalization(_ transaction: AccountManagerModifier<TelegramAccountManage
     } else {
         localizationSettings = nil
     }
-    if let localizationSettings = localizationSettings {
-        return (primary: (localizationSettings.primaryComponent.languageCode, localizationSettings.primaryComponent.localization.version, localizationSettings.primaryComponent.localization.entries), secondary: localizationSettings.secondaryComponent.flatMap({ ($0.languageCode, $0.localization.version, $0.localization.entries) }))
-    } else {
-        return (primary: ("en", 0, []), secondary: nil)
-    }
+    let normalizedSettings = zovgramLocalizationSettings(localizationSettings)
+    return (primary: (normalizedSettings.primaryComponent.languageCode, normalizedSettings.primaryComponent.localization.version, normalizedSettings.primaryComponent.localization.entries), secondary: nil)
 }
 
 private func parseLangPackDifference(_ difference: Api.LangPackDifference) -> (code: String, fromVersion: Int32, version: Int32, entries: [LocalizationEntry]) {
@@ -186,7 +183,7 @@ private func synchronizeLocalizationUpdates(accountManager: AccountManager<Teleg
             return accountManager.transaction { transaction -> Signal<Void, SynchronizeLocalizationUpdatesError> in
                 let (primary, secondary) = getLocalization(transaction)
                 
-                var currentSettings = transaction.getSharedData(SharedDataKeys.localizationSettings)?.get(LocalizationSettings.self) ?? LocalizationSettings(primaryComponent: LocalizationComponent(languageCode: "en", localizedName: "English", localization: Localization(version: 0, entries: []), customPluralizationCode: nil), secondaryComponent: nil)
+                var currentSettings = zovgramLocalizationSettings(transaction.getSharedData(SharedDataKeys.localizationSettings)?.get(LocalizationSettings.self))
                 
                 for difference in parsedDifferences {
                     let current: (isPrimary: Bool, entries: [LocalizationEntry])
@@ -217,9 +214,7 @@ private func synchronizeLocalizationUpdates(accountManager: AccountManager<Teleg
                     }
                     mergedEntries.append(contentsOf: difference.entries)
                     if current.isPrimary {
-                        currentSettings = LocalizationSettings(primaryComponent: LocalizationComponent(languageCode: currentSettings.primaryComponent.languageCode, localizedName: currentSettings.primaryComponent.localizedName, localization: Localization(version: difference.version, entries: mergedEntries), customPluralizationCode: currentSettings.primaryComponent.customPluralizationCode), secondaryComponent: currentSettings.secondaryComponent)
-                    } else if let currentSecondary = currentSettings.secondaryComponent {
-                        currentSettings = LocalizationSettings(primaryComponent: currentSettings.primaryComponent, secondaryComponent: LocalizationComponent(languageCode: currentSecondary.languageCode, localizedName: currentSecondary.localizedName, localization: Localization(version: difference.version, entries: mergedEntries), customPluralizationCode: currentSecondary.customPluralizationCode))
+                        currentSettings = LocalizationSettings(primaryComponent: LocalizationComponent(languageCode: "ru", localizedName: currentSettings.primaryComponent.localizedName, localization: Localization(version: difference.version, entries: mergedEntries), customPluralizationCode: "ru"), secondaryComponent: nil)
                     }
                 }
                 
@@ -256,6 +251,9 @@ private func synchronizeLocalizationUpdates(accountManager: AccountManager<Teleg
 }
 
 func tryApplyingLanguageDifference(transaction: AccountManagerModifier<TelegramAccountManagerTypes>, langCode: String, difference: Api.LangPackDifference) -> Bool {
+    guard langCode == "ru" else {
+        return false
+    }
     let (primary, secondary) = getLocalization(transaction)
     switch difference {
         case let .langPackDifference(langPackDifferenceData):
@@ -266,7 +264,7 @@ func tryApplyingLanguageDifference(transaction: AccountManagerModifier<TelegramA
             } else if let secondary = secondary, secondary.code == updatedCode {
                 current = (false, secondary.version, secondary.entries)
             }
-            guard let (isPrimary, version, entries) = current else {
+            guard updatedCode == "ru", let (isPrimary, version, entries) = current else {
                 return false
             }
             guard fromVersion == version else {
@@ -301,13 +299,11 @@ func tryApplyingLanguageDifference(transaction: AccountManagerModifier<TelegramA
             }
             mergedEntries.append(contentsOf: updatedEntries)
             
-            let currentSettings = transaction.getSharedData(SharedDataKeys.localizationSettings)?.get(LocalizationSettings.self) ?? LocalizationSettings(primaryComponent: LocalizationComponent(languageCode: "en", localizedName: "English", localization: Localization(version: 0, entries: []), customPluralizationCode: nil), secondaryComponent: nil)
+            let currentSettings = zovgramLocalizationSettings(transaction.getSharedData(SharedDataKeys.localizationSettings)?.get(LocalizationSettings.self))
             
             var updatedSettings: LocalizationSettings
             if isPrimary {
-                updatedSettings = LocalizationSettings(primaryComponent: LocalizationComponent(languageCode: currentSettings.primaryComponent.languageCode, localizedName: currentSettings.primaryComponent.localizedName, localization: Localization(version: updatedVersion, entries: mergedEntries), customPluralizationCode: currentSettings.primaryComponent.customPluralizationCode), secondaryComponent: currentSettings.secondaryComponent)
-            } else if let currentSecondary = currentSettings.secondaryComponent {
-                updatedSettings = LocalizationSettings(primaryComponent: currentSettings.primaryComponent, secondaryComponent: LocalizationComponent(languageCode: currentSecondary.languageCode, localizedName: currentSecondary.localizedName, localization: Localization(version: updatedVersion, entries: mergedEntries), customPluralizationCode: currentSecondary.customPluralizationCode))
+                updatedSettings = LocalizationSettings(primaryComponent: LocalizationComponent(languageCode: "ru", localizedName: currentSettings.primaryComponent.localizedName, localization: Localization(version: updatedVersion, entries: mergedEntries), customPluralizationCode: "ru"), secondaryComponent: nil)
             } else {
                 assertionFailure()
                 return false

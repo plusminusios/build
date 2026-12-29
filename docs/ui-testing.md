@@ -4,7 +4,7 @@
 
 ```bash
 xcodebuild test \
-  -project Telegram/Telegram.xcodeproj \
+  -project Telegram/Zovgram.xcodeproj \
   -scheme iOSAppUITestSuite \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.1'
 ```

@@ -348,7 +348,7 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
         accentTextColor: UIColor(rgb: 0xd4af37),
         blurredBackgroundColor: UIColor(rgb: 0x14161f, alpha: 0.9),
         opaqueBackgroundColor: UIColor(rgb: 0x14161f).mixedWith(UIColor(rgb: 0x000000), alpha: 0.1),
-        separatorColor: UIColor(rgb: 0x545458, alpha: 0.55),
+        separatorColor: UIColor(rgb: 0xd4af37, alpha: 0.18),
         badgeBackgroundColor:  UIColor(rgb: 0xd52b1e),
         badgeStrokeColor: UIColor(rgb: 0x1e2230),
         badgeTextColor:  UIColor(rgb: 0xffffff),
@@ -362,10 +362,10 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
 
     let rootTabBar = PresentationThemeRootTabBar(
         backgroundColor: rootNavigationBar.blurredBackgroundColor,
-        separatorColor: UIColor(rgb: 0x545458, alpha: 0.55),
-        iconColor: UIColor(rgb: 0xd4af37),
+        separatorColor: UIColor(rgb: 0xd4af37, alpha: 0.18),
+        iconColor: UIColor(rgb: 0x8d8e93),
         selectedIconColor: UIColor(rgb: 0xd4af37),
-        textColor: UIColor(rgb: 0xd4af37),
+        textColor: UIColor(rgb: 0x8d8e93),
         selectedTextColor: UIColor(rgb: 0xd4af37),
         badgeBackgroundColor:  UIColor(rgb: 0xd52b1e),
         badgeStrokeColor: UIColor(rgb: 0x1e2230),
@@ -393,7 +393,7 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
     )
 
     let passcode = PresentationThemePasscode(
-        backgroundColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0x000000), bottomColor: UIColor(rgb: 0x000000)),
+        backgroundColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0x14161f), bottomColor: UIColor(rgb: 0x090a10)),
         buttonColor: UIColor(rgb: 0x1e2230)
     )
 
@@ -406,18 +406,18 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
     )
 
     let switchColors = PresentationThemeSwitch(
-        frameColor: UIColor(rgb: 0x39393d),
-        handleColor: UIColor(rgb: 0x121212),
-        contentColor: UIColor(rgb: 0x67ce67),
-        positiveColor: UIColor(rgb: 0x08a723),
+        frameColor: UIColor(rgb: 0x3a3f4e),
+        handleColor: UIColor(rgb: 0xf3f4f8),
+        contentColor: UIColor(rgb: 0xd4af37),
+        positiveColor: UIColor(rgb: 0xd4af37),
         negativeColor: UIColor(rgb: 0xeb5545)
     )
 
     // Russia Edition: the page background lets the window's tricolour wash through, so it is present on every screen.
     let list = PresentationThemeList(
-        blocksBackgroundColor: UIColor(rgb: 0x14161f, alpha: 0.86),
+        blocksBackgroundColor: UIColor(rgb: 0x14161f, alpha: 0.82),
         modalBlocksBackgroundColor: UIColor(rgb: 0x1e2230, alpha: 0.97),
-        plainBackgroundColor: UIColor(rgb: 0x14161f, alpha: 0.86),
+        plainBackgroundColor: UIColor(rgb: 0x14161f, alpha: 0.82),
         modalPlainBackgroundColor: UIColor(rgb: 0x1e2230, alpha: 0.97),
         itemPrimaryTextColor: UIColor(rgb: 0xffffff),
         itemSecondaryTextColor: UIColor(rgb: 0x98989e),
@@ -428,10 +428,10 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
         itemPlaceholderTextColor: UIColor(rgb: 0x4d4d4d),
         itemBlocksBackgroundColor: UIColor(rgb: 0x1e2230),
         itemModalBlocksBackgroundColor: UIColor(rgb: 0x1e2230),
-        itemHighlightedBackgroundColor: UIColor(rgb: 0x313135),
-        itemBlocksSeparatorColor: UIColor(rgb: 0x545458, alpha: 0.55),
-        itemPlainSeparatorColor: UIColor(rgb: 0x545458, alpha: 0.55),
-        disclosureArrowColor: UIColor(rgb: 0xffffff, alpha: 0.28),
+        itemHighlightedBackgroundColor: UIColor(rgb: 0x2a2f3f),
+        itemBlocksSeparatorColor: UIColor(rgb: 0xffffff, alpha: 0.07),
+        itemPlainSeparatorColor: UIColor(rgb: 0xffffff, alpha: 0.07),
+        disclosureArrowColor: UIColor(rgb: 0xd4af37, alpha: 0.45),
         sectionHeaderTextColor: UIColor(rgb: 0x8d8e93),
         freeTextColor: UIColor(rgb: 0x8d8e93),
         freeTextErrorColor: UIColor(rgb: 0xcf3030),
@@ -448,9 +448,9 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
             inactive: PresentationThemeFillForeground(fillColor: UIColor(rgb: 0x666666), foregroundColor: UIColor(rgb: 0xffffff))
         ),
         itemCheckColors: PresentationThemeFillStrokeForeground(
-            fillColor: UIColor(rgb: 0xffffff),
-            strokeColor: UIColor(rgb: 0xffffff, alpha: 0.3),
-            foregroundColor:  UIColor(rgb: 0x000000)
+            fillColor: UIColor(rgb: 0xd4af37),
+            strokeColor: UIColor(rgb: 0xffffff, alpha: 0.25),
+            foregroundColor:  UIColor(rgb: 0x14161f)
         ),
         controlSecondaryColor: UIColor(rgb: 0xffffff, alpha: 0.5),
         freeInputField: PresentationInputFieldTheme(
@@ -483,24 +483,24 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
 
     let chatList = PresentationThemeChatList(
         backgroundColor: UIColor(rgb: 0x14161f),
-        itemSeparatorColor: UIColor(rgb: 0x545458, alpha: 0.55),
-        itemBackgroundColor: UIColor(rgb: 0x14161f, alpha: 0.88),
-        pinnedItemBackgroundColor: UIColor(rgb: 0x1e2230, alpha: 0.94),
-        itemHighlightedBackgroundColor: UIColor(rgb: 0x1e2230, alpha: 0.9),
-        pinnedItemHighlightedBackgroundColor: UIColor(rgb: 0x2b2b2c, alpha: 0.9),
-        itemSelectedBackgroundColor: UIColor(rgb: 0x0039a6, alpha: 0.35),
+        itemSeparatorColor: UIColor(rgb: 0xffffff, alpha: 0.06),
+        itemBackgroundColor: UIColor(rgb: 0x161a26, alpha: 0.90),
+        pinnedItemBackgroundColor: UIColor(rgb: 0x1e2230, alpha: 0.96),
+        itemHighlightedBackgroundColor: UIColor(rgb: 0x232a3c, alpha: 0.92),
+        pinnedItemHighlightedBackgroundColor: UIColor(rgb: 0x2a3145, alpha: 0.94),
+        itemSelectedBackgroundColor: UIColor(rgb: 0x0039a6, alpha: 0.38),
         titleColor: UIColor(rgb: 0xffffff),
         secretTitleColor: UIColor(rgb: 0x00b12c),
-        dateTextColor: UIColor(rgb: 0x8d8e93),
+        dateTextColor: UIColor(rgb: 0x9a9ca6),
         authorNameColor: UIColor(rgb: 0xffffff),
-        messageTextColor: UIColor(rgb: 0x8d8e93),
+        messageTextColor: UIColor(rgb: 0x9a9ca6),
         messageHighlightedTextColor: UIColor(rgb: 0xffffff),
         messageDraftTextColor: UIColor(rgb: 0xdd4b39),
-        checkmarkColor: UIColor(rgb: 0xffffff),
+        checkmarkColor: UIColor(rgb: 0xd4af37),
         pendingIndicatorColor: UIColor(rgb: 0xffffff),
         failedFillColor: UIColor(rgb: 0xeb5545),
         failedForegroundColor: UIColor(rgb: 0xffffff),
-        muteIconColor: UIColor(rgb: 0x8d8e93),
+        muteIconColor: UIColor(rgb: 0x9a9ca6),
         unreadBadgeActiveBackgroundColor: UIColor(rgb: 0xd52b1e),
         unreadBadgeActiveTextColor: UIColor(rgb: 0xffffff),
         unreadBadgeInactiveBackgroundColor: UIColor(rgb: 0xd52b1e),
@@ -511,8 +511,8 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
         regularSearchBarColor: UIColor(rgb: 0x1e2230),
         sectionHeaderFillColor: .black,
         sectionHeaderTextColor: UIColor(rgb: 0x8d8e93),
-        verifiedIconFillColor: UIColor(rgb: 0xffffff),
-        verifiedIconForegroundColor:  UIColor(rgb: 0x000000),
+        verifiedIconFillColor: UIColor(rgb: 0xd4af37),
+        verifiedIconForegroundColor:  UIColor(rgb: 0x14161f),
         secretIconColor: UIColor(rgb: 0x00b12c),
         pinnedArchiveAvatarColor: PresentationThemeArchiveAvatarColors(backgroundColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0x72d5fd), bottomColor: UIColor(rgb: 0x2a9ef1)), foregroundColor: UIColor(rgb: 0xffffff)),
         unpinnedArchiveAvatarColor: PresentationThemeArchiveAvatarColors(backgroundColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0x666666), bottomColor: UIColor(rgb: 0x666666)), foregroundColor: UIColor(rgb: 0x000000)),
@@ -522,15 +522,15 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
         storySeenColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0x48484A), bottomColor: UIColor(rgb: 0x48484A))
     )
 
-    let incomingBubbleAlpha: CGFloat = 0.9
+    let incomingBubbleAlpha: CGFloat = 0.94
     
     let message = PresentationThemeChatMessage(
         incoming: PresentationThemePartedColors(
             bubble: PresentationThemeBubbleColor(
                 withWallpaper: PresentationThemeBubbleColorComponents(
                     fill: [UIColor(rgb: 0x1e2230, alpha: incomingBubbleAlpha)],
-                    highlightedFill: UIColor(rgb: 0xffffff, alpha: 0.35),
-                    stroke: .clear,
+                    highlightedFill: UIColor(rgb: 0xffffff, alpha: 0.18),
+                    stroke: UIColor(rgb: 0xffffff, alpha: 0.07),
                     shadow: nil,
                     reactionInactiveBackground: UIColor(rgb: 0xffffff, alpha: 0.07),
                     reactionInactiveForeground: UIColor(rgb: 0xffffff),
@@ -545,8 +545,8 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
                 ),
                 withoutWallpaper: PresentationThemeBubbleColorComponents(
                     fill: [UIColor(rgb: 0x1e2230, alpha: incomingBubbleAlpha)],
-                    highlightedFill: UIColor(rgb: 0xffffff, alpha: 0.35),
-                    stroke: .clear,
+                    highlightedFill: UIColor(rgb: 0xffffff, alpha: 0.18),
+                    stroke: UIColor(rgb: 0xffffff, alpha: 0.07),
                     shadow: nil,
                     reactionInactiveBackground: UIColor(rgb: 0xffffff, alpha: 0.07),
                     reactionInactiveForeground: UIColor(rgb: 0xffffff),
@@ -566,9 +566,9 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
         outgoing: PresentationThemePartedColors(
             bubble: PresentationThemeBubbleColor(
                 withWallpaper: PresentationThemeBubbleColorComponents(
-                    fill: [UIColor(rgb: 0x0039a6), UIColor(rgb: 0x0039a6)],
-                    highlightedFill: UIColor(rgb: 0x0039a6),
-                    stroke: .clear,
+                    fill: [UIColor(rgb: 0x0b4ab8), UIColor(rgb: 0x0039a6)],
+                    highlightedFill: UIColor(rgb: 0x0e4fc2),
+                    stroke: UIColor(rgb: 0xd4af37, alpha: 0.16),
                     shadow: nil,
                     reactionInactiveBackground: UIColor(rgb: 0xffffff, alpha: 0.1),
                     reactionInactiveForeground: UIColor(rgb: 0xffffff),
@@ -582,9 +582,9 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
                     reactionActiveMediaPlaceholder: UIColor(rgb: 0x000000, alpha: 0.1)
                 ),
                 withoutWallpaper: PresentationThemeBubbleColorComponents(
-                    fill: [UIColor(rgb: 0x0039a6), UIColor(rgb: 0x0039a6)],
-                    highlightedFill: UIColor(rgb: 0x0039a6),
-                    stroke: .clear,
+                    fill: [UIColor(rgb: 0x0b4ab8), UIColor(rgb: 0x0039a6)],
+                    highlightedFill: UIColor(rgb: 0x0e4fc2),
+                    stroke: UIColor(rgb: 0xd4af37, alpha: 0.16),
                     shadow: nil,
                     reactionInactiveBackground: UIColor(rgb: 0xffffff, alpha: 0.1),
                     reactionInactiveForeground: UIColor(rgb: 0xffffff),
@@ -732,8 +732,9 @@ public func makeDefaultDarkPresentationTheme(extendingThemeReference: Presentati
         badgeTextColor:  UIColor(rgb: 0x000000)
     )
 
-    // Russia Edition: white-blue-red tricolour instead of the stock pattern.
-    let defaultPatternWallpaper: TelegramWallpaper = .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0xffffff, 0x0039a6, 0xd52b1e], settings: WallpaperSettings(blur: false, motion: false, intensity: -30)))
+    // Russia Edition: white-blue-red tricolour instead of the stock pattern — deep granite, Russian blue and a muted
+    // crimson, so message bubbles and white text stay readable.
+    let defaultPatternWallpaper: TelegramWallpaper = .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0x232a3a, 0x123a7a, 0x4a1b20], settings: WallpaperSettings(blur: false, motion: false, intensity: -40)))
     
     let chat = PresentationThemeChat(
         defaultWallpaper: defaultPatternWallpaper,

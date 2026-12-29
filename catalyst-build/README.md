@@ -63,7 +63,7 @@ From the checkout root:
 
 ```sh
 bash catalyst-build/tools/app.sh --configuration catalyst-build/build-check.json --classic-icon --no-sign
-app="$PWD/catalyst-build/app/Telegram.app"
+app="$PWD/catalyst-build/app/Zovgram.app"
 plutil -lint "$app/Contents/Info.plist"
 xcrun vtool -show-build "$app/Contents/MacOS/Telegram"
 ```
@@ -83,7 +83,7 @@ Mac Catalyst development profile and pass `--no-launch`:
 
 ```sh
 bash catalyst-build/tools/app.sh --configuration "$CONFIG" --classic-icon --no-launch --profile "$PROFILE"
-codesign --verify --deep --strict "$PWD/catalyst-build/app/Telegram.app"
+codesign --verify --deep --strict "$PWD/catalyst-build/app/Zovgram.app"
 ```
 
 See [development signing](signing/README.md) for the certificate and App Groups requirements.

@@ -17,7 +17,7 @@ them, so a function declared by hand links. This check reads every Mach-O binary
 - a release build (what CI uploads) may import only what the SDK's JavaScriptCore headers declare; a debug build also
   the backend's debug-only private functions (DEBUG_ONLY_PRIVATE_FUNCTIONS), never another.
 
-Make.py runs it after `build`, on bazel-bin/Telegram/Telegram.ipa. To run it alone:
+Make.py runs it after `build`, on bazel-bin/Telegram/Zovgram.ipa. To run it alone:
     python3 build-system/Make/JSCImportCheck.py <configuration> <.ipa, .app or Mach-O binary> ...
 """
 

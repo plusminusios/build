@@ -44,12 +44,12 @@ class ImportsTests(unittest.TestCase):
 
     def test_the_bundles_binaries(self):
         names = [
-            'Payload/Telegram.app/Telegram',
-            'Payload/Telegram.app/Info.plist',
-            'Payload/Telegram.app/Frameworks/TelegramUIFramework.framework/TelegramUIFramework',
-            'Payload/Telegram.app/Frameworks/TelegramUIFramework.framework/Info.plist',
-            'Payload/Telegram.app/PlugIns/Share.appex/Share',
-            'Payload/Telegram.app/PlugIns/Share.appex/Assets.car',
+            'Payload/Zovgram.app/Telegram',
+            'Payload/Zovgram.app/Info.plist',
+            'Payload/Zovgram.app/Frameworks/TelegramUIFramework.framework/TelegramUIFramework',
+            'Payload/Zovgram.app/Frameworks/TelegramUIFramework.framework/Info.plist',
+            'Payload/Zovgram.app/PlugIns/Share.appex/Share',
+            'Payload/Zovgram.app/PlugIns/Share.appex/Assets.car',
         ]
         matched = [name for name in names if any(pattern.match(name) for pattern in ICUImportCheck.BINARY_PATTERNS)]
         self.assertEqual(matched, [names[0], names[2], names[4]])
@@ -57,9 +57,9 @@ class ImportsTests(unittest.TestCase):
     def test_an_extensionkit_extensions_binary(self):
         # ExtensionKit extensions (the message widget runtime) live in Extensions/, beside the app's extension point file.
         names = [
-            'Payload/Telegram.app/Extensions/WidgetRuntime.appex/WidgetRuntime',
-            'Payload/Telegram.app/Extensions/WidgetRuntime.appex/Info.plist',
-            'Payload/Telegram.app/Extensions/Telegram.appexpt',
+            'Payload/Zovgram.app/Extensions/WidgetRuntime.appex/WidgetRuntime',
+            'Payload/Zovgram.app/Extensions/WidgetRuntime.appex/Info.plist',
+            'Payload/Zovgram.app/Extensions/Telegram.appexpt',
         ]
         matched = [name for name in names if any(pattern.match(name) for pattern in ICUImportCheck.BINARY_PATTERNS)]
         self.assertEqual(matched, [names[0]])

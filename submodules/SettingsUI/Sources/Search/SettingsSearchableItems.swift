@@ -4085,29 +4085,20 @@ private func appearanceSearchableItems(context: AccountContext) -> [SettingsSear
 private func languageSearchableItems(context: AccountContext, localizations: [LocalizationInfo]) -> [SettingsSearchableItem] {
     let icon: SettingsSearchableItemIcon = .language
     let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
-    
-    let applyLocalization: (AccountContext, @escaping (SettingsSearchableItemPresentation, ViewController?) -> Void, String) -> Void = { context, present, languageCode in
-        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-        let controller = OverlayStatusController(theme: presentationData.theme, type: .loading(cancelled: nil))
-        present(.immediate, controller)
-        
-        let _ = (context.engine.localization.downloadAndApplyLocalization(accountManager: context.sharedContext.accountManager, languageCode: languageCode)
-        |> deliverOnMainQueue).start(completed: { [weak controller] in
-            controller?.dismiss()
-            present(.dismiss, nil)
-        })
-    }
+    // Zovgram exposes Russian as the only interface language. Keep the entry searchable so the
+    // Settings search can still open the language screen and show the active Russian language.
+    _ = localizations
     
     var items: [SettingsSearchableItem] = []
     items.append(
         SettingsSearchableItem(
-            id: "language",
+            id: "language/app-language",
             title: strings.Settings_AppLanguage,
-            alternate: synonyms(strings.SettingsSearch_Synonyms_AppLanguage),
+            alternate: [],
             icon: icon,
             breadcrumbs: [],
             present: { context, _, present in
-                present(.push, LocalizationListController(context: context))
+                present(.push, LocalizationListController(context: context, focusOnItemTag: nil))
             }
         )
     )
@@ -4146,23 +4137,6 @@ private func languageSearchableItems(context: AccountContext, localizations: [Lo
             })
     )
     
-    var index: Int32 = 1
-    for localization in localizations {
-        items.append(
-            SettingsSearchableItem(
-                id: "language/set/\(localization.languageCode)",
-                title: localization.localizedTitle,
-                alternate: [localization.title],
-                icon: icon,
-                breadcrumbs: [strings.Settings_AppLanguage],
-                present: { context, _, present in
-                    applyLocalization(context, present, localization.languageCode)
-                }
-            )
-        )
-        index += 1
-    }
-            
     return items
 }
 
@@ -4314,7 +4288,8 @@ func settingsSearchableItems(
     |> map { localizationListState, sharedData -> [LocalizationInfo] in
         if !localizationListState.availableOfficialLocalizations.isEmpty {
             var existingIds = Set<String>()
-            let availableSavedLocalizations = localizationListState.availableSavedLocalizations.filter({ info in !localizationListState.availableOfficialLocalizations.contains(where: { $0.languageCode == info.languageCode }) })
+            let officialLocalizations = localizationListState.availableOfficialLocalizations.filter { $0.languageCode == "ru" }
+            let availableSavedLocalizations = localizationListState.availableSavedLocalizations.filter({ info in info.languageCode == "ru" && !officialLocalizations.contains(where: { $0.languageCode == info.languageCode }) })
             
             var activeLanguageCode: String?
             if let localizationSettings = sharedData.entries[SharedDataKeys.localizationSettings]?.get(LocalizationSettings.self) {
@@ -4331,7 +4306,10 @@ func settingsSearchableItems(
                     localizationItems.append(info)
                 }
             }
-            for info in localizationListState.availableOfficialLocalizations {
+            for info in officialLocalizations {
+                if info.languageCode != "ru" {
+                    continue
+                }
                 if existingIds.contains(info.languageCode) || info.languageCode == activeLanguageCode {
                     continue
                 }

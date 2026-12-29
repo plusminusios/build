@@ -33,11 +33,26 @@ func neutralizedOutgoingColors(_ theme: PresentationTheme) -> PresentationTheme 
 }
 
 public func makeDefaultPresentationTheme(reference: PresentationBuiltinThemeReference, extendingThemeReference: PresentationThemeReference? = nil, serviceBackgroundColor: UIColor?, preview: Bool = false) -> PresentationTheme {
-    // Russia Edition: every builtin reference resolves to the one granite/gold/tricolour theme, including the light
-    // ones and the night accent. There is no alternate look to switch to any more.
-    let _ = reference
-    let _ = serviceBackgroundColor
-    return makeDefaultDarkPresentationTheme(extendingThemeReference: extendingThemeReference, preview: preview)
+    // Keep the stable builtin references for settings compatibility while
+    // giving each reference its own Zovgram palette.
+    switch reference {
+        case .dayClassic:
+            let theme = makeDefaultDayPresentationTheme(extendingThemeReference: extendingThemeReference, serviceBackgroundColor: serviceBackgroundColor, day: false, preview: preview)
+            return customizeDefaultDayTheme(theme: theme, editing: true, title: "Zovgram Светлый", accentColor: UIColor(rgb: 0x0039a6), outgoingAccentColor: UIColor(rgb: 0xd52b1e), backgroundColors: [0xf7f9fc, 0xe8eef8], bubbleColors: [0x0b4ab8, 0x0039a6], animateBubbleColors: false, wallpaper: .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0xf8fbff, 0xdbe7f8, 0xf8e5e7], settings: WallpaperSettings(blur: false, motion: false, intensity: -25))), serviceBackgroundColor: serviceBackgroundColor)
+        case .day:
+            let theme = makeDefaultDayPresentationTheme(extendingThemeReference: extendingThemeReference, serviceBackgroundColor: serviceBackgroundColor, day: true, preview: preview)
+            return customizeDefaultDayTheme(theme: theme, editing: true, title: "Zovgram Лазурный", accentColor: UIColor(rgb: 0x0077b6), outgoingAccentColor: UIColor(rgb: 0x005b96), backgroundColors: [0xf2fbff, 0xd8f0ff], bubbleColors: [0x0077b6, 0x005b96], animateBubbleColors: false, wallpaper: .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0xf4fcff, 0xc9e9ff, 0xe3f5ee], settings: WallpaperSettings(blur: false, motion: false, intensity: -20))), serviceBackgroundColor: serviceBackgroundColor)
+        case .night:
+            let theme = makeDefaultDarkPresentationTheme(extendingThemeReference: extendingThemeReference, preview: preview)
+            return customizeDefaultDarkPresentationTheme(theme: theme, editing: true, title: "Zovgram Полночь", accentColor: UIColor(rgb: 0xd4af37), backgroundColors: [0x111827, 0x172554, 0x2b1320], bubbleColors: [0x174ea6, 0x0b3b82], animateBubbleColors: false, wallpaper: .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0x101827, 0x172554, 0x351827], settings: WallpaperSettings(blur: false, motion: false, intensity: -35))), baseColor: .blue)
+        case .nightAccent:
+            let theme = makeDefaultDarkTintedPresentationTheme(extendingThemeReference: extendingThemeReference, preview: preview)
+            return customizeDefaultDarkTintedPresentationTheme(theme: theme, editing: true, title: "Zovgram Рубин", accentColor: UIColor(rgb: 0xd52b1e), backgroundColors: [0x21131d, 0x351525, 0x40151c], bubbleColors: [0xb4233a, 0x7f1734], animateBubbleColors: false, wallpaper: .gradient(TelegramWallpaper.Gradient(id: nil, colors: [0x21131d, 0x401525, 0x25152f], settings: WallpaperSettings(blur: false, motion: false, intensity: -35))), baseColor: .red)
+        case .neutral:
+            return makeDefaultNeutralPresentationTheme(dark: false, extendingThemeReference: extendingThemeReference, serviceBackgroundColor: serviceBackgroundColor, preview: preview)
+        case .neutralNight:
+            return makeDefaultNeutralPresentationTheme(dark: true, extendingThemeReference: extendingThemeReference, serviceBackgroundColor: serviceBackgroundColor, preview: preview)
+    }
 }
 
 public func customizePresentationTheme(_ theme: PresentationTheme, editing: Bool, title: String? = nil, accentColor: UIColor?, outgoingAccentColor: UIColor?, backgroundColors: [UInt32], bubbleColors: [UInt32], animateBubbleColors: Bool?, wallpaper: TelegramWallpaper? = nil, baseColor: PresentationThemeBaseColor? = nil) -> PresentationTheme {

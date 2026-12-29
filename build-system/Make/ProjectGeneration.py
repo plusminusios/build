@@ -10,32 +10,40 @@ def remove_directory(path):
         shutil.rmtree(path)
 
 def generate_xcodeproj(build_environment: BuildEnvironment, disable_extensions, disable_provisioning_profiles, include_release, generate_dsym, bazel_app_arguments, target_name):
-    if '/' in target_name:
-        app_target_spec = target_name.split('/')[0] + '/' + target_name.split('/')[1] + ':' + target_name.split('/')[1]
-        app_target = target_name
-        app_target_clean = app_target.replace('/', '_')
+    # The product target is Zovgram in the Telegram package. Accept the historical
+    # `Telegram/Telegram` form and canonical Bazel labels for compatibility.
+    normalized_target = target_name.removeprefix('//')
+    if ':' in normalized_target:
+        package, target = normalized_target.split(':', 1)
+    elif '/' in normalized_target:
+        package, target = normalized_target.split('/', 1)
     else:
-        app_target_spec = '{target}:{target}'.format(target=target_name)
-        app_target = target_name
-        app_target_clean = app_target.replace('/', '_')
+        package, target = 'Telegram', normalized_target
+    # Accept both historical application and generated-project aliases. The
+    # xcodeproj target is derived from the canonical application target below,
+    # so an explicit `Telegram_xcodeproj` must not become a doubled suffix.
+    if target.endswith('_xcodeproj'):
+        target = target[:-len('_xcodeproj')]
+    if package == 'Telegram' and target == 'Telegram':
+        target = 'Zovgram'
 
     bazel_generate_arguments = [build_environment.bazel_path]
 
-    bazel_generate_arguments += ['run', '//{}_xcodeproj'.format(app_target_spec)]
+    bazel_generate_arguments += ['run', '//{}:{}_xcodeproj'.format(package, target)]
 
-    if target_name == 'Telegram':
+    if target == 'Zovgram':
         if disable_extensions:
-            bazel_generate_arguments += ['--//{}:disableExtensions'.format(app_target)]
-        bazel_generate_arguments += ['--//{}:disableStripping'.format(app_target)]
+            bazel_generate_arguments += ['--//{}:disableExtensions'.format(package)]
+        bazel_generate_arguments += ['--//{}:disableStripping'.format(package)]
 
     project_bazel_arguments = []
     for argument in bazel_app_arguments:
         project_bazel_arguments.append(argument)
 
-    if target_name == 'Telegram':
+    if target == 'Zovgram':
         if disable_extensions:
-            project_bazel_arguments += ['--//{}:disableExtensions'.format(app_target)]
-        project_bazel_arguments += ['--//{}:disableStripping'.format(app_target)]
+            project_bazel_arguments += ['--//{}:disableExtensions'.format(package)]
+        project_bazel_arguments += ['--//{}:disableStripping'.format(package)]
 
     project_bazel_arguments += ['--features=-swift.debug_prefix_map']
     project_bazel_arguments += ['--features=swift.emit_swiftsourceinfo']
@@ -49,7 +57,7 @@ def generate_xcodeproj(build_environment: BuildEnvironment, disable_extensions, 
 
     call_executable(bazel_generate_arguments)
 
-    xcodeproj_path = '{}.xcodeproj'.format(app_target_spec.replace(':', '/'))
+    xcodeproj_path = '{}.xcodeproj'.format('{}:{}'.format(package, target).replace(':', '/'))
     return xcodeproj_path
 
 

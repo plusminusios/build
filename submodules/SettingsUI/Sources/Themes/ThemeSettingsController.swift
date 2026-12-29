@@ -1177,12 +1177,13 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
             themeReference = settings.theme
         }
         
-        // Russia Edition: the only theme is the granite/gold/tricolour one; cloud themes are not offered either.
-        let defaultThemes: [PresentationThemeReference] = [.builtin(.night)]
+        // Only branded Zovgram looks are offered; ordinary Telegram and cloud
+        // themes stay out of the picker.
+        let defaultThemes: [PresentationThemeReference] = [.builtin(.dayClassic), .builtin(.day), .builtin(.night), .builtin(.nightAccent)]
         
         let availableThemes = defaultThemes
         
-        let chatThemes: [PresentationThemeReference] = [.builtin(.night)]
+        let chatThemes: [PresentationThemeReference] = defaultThemes
         // The hidden rows slide only on the update where the mode flipped.
         let bubbleModeChanged = previousBubbleMode.swap(bubbleMode).flatMap { $0 != bubbleMode } ?? false
         let showsBubbleModeSwitch = showsBubbleFreeModeSetting(isBubbleFreeModeAvailable: isBubbleFreeModeAvailable(appConfiguration: context.currentAppConfiguration.with { $0 }), isInUse: !bubbleMode)

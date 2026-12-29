@@ -1511,6 +1511,21 @@ public enum PresentationThemeBuiltinName {
     }
 }
 
+public extension PresentationThemeBuiltinName {
+    var zovgramDisplayName: String {
+        switch self {
+            case .dayClassic:
+                return "Zovgram Светлый"
+            case .day:
+                return "Zovgram Лазурный"
+            case .night:
+                return "Zovgram Полночь"
+            case .nightAccent:
+                return "Zovgram Рубин"
+        }
+    }
+}
+
 public enum PresentationThemeName: Equatable {
     case builtin(PresentationThemeBuiltinName)
     case custom(String)
@@ -1535,16 +1550,7 @@ public enum PresentationThemeName: Equatable {
     public var string: String {
         switch self {
             case let .builtin(name):
-                switch name {
-                    case .day:
-                        return "Day"
-                    case .dayClassic:
-                        return "Classic"
-                    case .night:
-                        return "Night"
-                    case .nightAccent:
-                        return "Tinted Night"
-                }
+                return name.zovgramDisplayName
             case let .custom(name):
                 return name
         }

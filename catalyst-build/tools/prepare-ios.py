@@ -78,7 +78,7 @@ def main():
         xml = Path(temp, "deps.xml")
         output = Path(temp, "targets.json")
         with xml.open("w") as file:
-            query = ["query", config_flag, "deps(//Telegram:Telegram)", "--noimplicit_deps", "--output=xml"]
+            query = ["query", config_flag, "deps(//Telegram:Zovgram)", "--noimplicit_deps", "--output=xml"]
             subprocess.run(command + query, stdout=file, check=True)
         converter = [sys.executable, str(TOOLS / "build_targets.py"), str(xml), str(output), str(REPO)]
         subprocess.run(converter, check=True)

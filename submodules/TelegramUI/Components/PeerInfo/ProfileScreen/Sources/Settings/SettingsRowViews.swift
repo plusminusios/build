@@ -218,8 +218,8 @@ enum SettingsRowBuilder {
                 case let .powerSaving(isOn):
                     cardRows.append(disclosure("powerSaving", icon: PresentationResourcesSettings.powerSaving, title: strings.Settings_PowerSaving, value: .text(isOn ? strings.Settings_PowerSavingOn : strings.Settings_PowerSavingOff), destination: .powerSaving))
                 case .language:
-                    let languageName = strings.primaryComponent.localizedName
-                    cardRows.append(disclosure("language", icon: PresentationResourcesSettings.language, title: strings.Settings_AppLanguage, value: .text(languageName.isEmpty ? strings.Localization_LanguageName : languageName), destination: .language))
+                    // Russia Edition: Russian is the only interface language, so there is nothing to choose.
+                    break
                 case .premium:
                     cardRows.append(disclosure("premium", icon: PresentationResourcesSettings.premium, title: strings.Settings_Premium, destination: .premium))
                 case let .stars(showsBalance):

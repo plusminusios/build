@@ -172,35 +172,6 @@ minimum_os_version = "15.0"
 
 notificationServiceExtensionVersion = "v1"
 
-empty_languages = [
-    "ar",
-    "be",
-    "ca",
-    "de",
-    "es",
-    "fa",
-    "fr",
-    "id",
-    "it",
-    "ko",
-    "ms",
-    "nl",
-    "pl",
-    "pt",
-    "ru",
-    "tr",
-    "uk",
-    "uz",
-]
-
-[
-    genrule(
-        name = "Localizable_{}.strings".format(language),
-        outs = ["{}.lproj/Localizable.strings".format(language)],
-        cmd = "touch $(OUTS)",
-    ) for language in empty_languages
-]
-
 objc_library(
     name = "PresentationStrings",
     enable_modules = True,
@@ -276,28 +247,26 @@ filegroup(
 filegroup(
     name = "AppStringResources",
     srcs = [
-        "Telegram-iOS/en.lproj/Localizable.strings",
-    ] + [
-        "{}.lproj/Localizable.strings".format(language) for language in empty_languages
+        # Russia Edition: Russian is the only interface language, and the only localization in the bundle. The
+        # English source above is the generator's key/format baseline and is not shipped.
+        "Telegram-iOS/ru.lproj/Localizable.strings",
     ],
-    # //Tests/ComposerHarness bundles these. `defaultPresentationStrings` FORCE-UNWRAPS
-    # `getAppBundle().path(forResource: "Localizable" …)`, so any standalone app that builds a
-    # PresentationData traps at launch without them.
     visibility = ["//Tests:__subpackages__"],
 )
 
 filegroup(
     name = "AppIntentVocabularyResources",
-    srcs = glob([
-        "Telegram-iOS/*.lproj/AppIntentVocabulary.plist",
-    ], exclude = ["Telegram-iOS/*.lproj/**/.*"]),
+    srcs = [
+        "Telegram-iOS/Base.lproj/AppIntentVocabulary.plist",
+        "Telegram-iOS/ru.lproj/AppIntentVocabulary.plist",
+    ],
 )
 
 filegroup(
     name = "InfoPlistStringResources",
-    srcs = glob([
-        "Telegram-iOS/*.lproj/InfoPlist.strings",
-    ], exclude = ["Telegram-iOS/*.lproj/**/.*"]),
+    srcs = [
+        "Telegram-iOS/ru.lproj/InfoPlist.strings",
+    ],
 )
 
 filegroup(
@@ -432,6 +401,7 @@ plist_fragment(
             <string>{telegram_bundle_id}</string>
             <key>CFBundleURLSchemes</key>
             <array>
+                <string>zovgram</string>
                 <string>telegram</string>
             </array>
         </dict>
@@ -1801,7 +1771,11 @@ plist_fragment(
     <key>CFBundleAllowMixedLocalizations</key>
     <true/>
     <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
+    <string>ru</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>ru</string>
+    </array>
     <key>CFBundleDisplayName</key>
     <string>Zovgram</string>
     <key>CFBundleIdentifier</key>
@@ -1962,13 +1936,13 @@ plist_fragment(
                 <string>public.data</string>
             </array>
             <key>UTTypeDescription</key>
-            <string>Telegram iOS Color Theme File</string>
+            <string>Zovgram iOS Color Theme File</string>
             <key>UTTypeIconFiles</key>
             <array>
                 <string>BlueIcon@3x.png</string>
             </array>
             <key>UTTypeIdentifier</key>
-            <string>org.telegram.Telegram-iOS.theme</string>
+            <string>ru.zovgram.Zovgram.theme</string>
             <key>UTTypeTagSpecification</key>
             <dict>
                 <key>public.filename-extension</key>
@@ -2018,8 +1992,10 @@ apple_prebuilt_watchos_application(
 widget_runtime_extension(
     name = "WidgetRuntimeExtension",
     host_bundle_id = telegram_bundle_id,
+    # The bundle is Zovgram.app, while the native executable remains Telegram for
+    # compatibility with the existing link graph and binary checks.
     host_executable = "Telegram",
-    display_name = "Telegram",
+    display_name = "Zovgram",
     version_infoplists = [":VersionInfoPlist", ":BuildNumberInfoPlist"],
     # The runtime comes from its framework, as the app's does: only the entry point is the extension's own.
     frameworks = [":WidgetRuntimeFramework"],
@@ -2031,7 +2007,11 @@ widget_runtime_extension(
 )
 
 ios_application(
-    name = "Telegram",
+    name = "Zovgram",
+    # Keep the upstream native executable name inside the branded Zovgram.app.
+    # The bundle/product name remains Zovgram; this also matches the WidgetRuntime
+    # extension-point resource at Extensions/Telegram.appexpt.
+    executable_name = "Telegram",
     bundle_id = "{telegram_bundle_id}".format(
         telegram_bundle_id = telegram_bundle_id,
     ),
@@ -2094,12 +2074,12 @@ ios_application(
 )
 
 xcodeproj(
-    name = "Telegram_xcodeproj",
+    name = "Zovgram_xcodeproj",
     bazel_path = telegram_bazel_path,
-    project_name = "Telegram",
+    project_name = "Zovgram",
     tags = ["manual"],
     top_level_targets = [
-        top_level_target(":Telegram", target_environments = ["device", "simulator"]),
+        top_level_target(":Zovgram", target_environments = ["device", "simulator"]),
         ":iOSAppUITestSuite",
     ],
     xcode_configurations = {
@@ -2111,6 +2091,21 @@ xcodeproj(
         },
     },
     default_xcode_configuration = "Debug"
+)
+
+# Compatibility labels for scripts and internal tests that still refer to the upstream target name. Product builds
+# and generated Xcode projects use Zovgram; keeping these aliases avoids forcing every dependency and diagnostic
+# document to change its upstream module terminology at the same time.
+alias(
+    name = "Telegram",
+    actual = ":Zovgram",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "Telegram_xcodeproj",
+    actual = ":Zovgram_xcodeproj",
+    visibility = ["//visibility:public"],
 )
 
 filegroup(

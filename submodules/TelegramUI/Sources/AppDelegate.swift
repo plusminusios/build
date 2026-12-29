@@ -198,7 +198,7 @@ private final class RussiaGradientBackgroundView: UIView {
         self.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         if let gradient = self.layer as? CAGradientLayer {
             gradient.colors = colors.map(\.cgColor)
-            gradient.locations = [0.0, 0.45, 1.0]
+            gradient.locations = [0.0, 0.5, 1.0]
             gradient.startPoint = CGPoint(x: 0.5, y: 0.0)
             gradient.endPoint = CGPoint(x: 0.5, y: 1.0)
         }
@@ -470,9 +470,9 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         // Russia Edition: the window itself carries the tricolour, so every translucent surface (glass bars, sheets,
         // transitions) is tinted white-blue-red rather than black or white.
         let russiaBackground = RussiaGradientBackgroundView(colors: [
-            UIColor(rgb: 0xffffff, alpha: 0.10),
-            UIColor(rgb: 0x0039a6, alpha: 0.42),
-            UIColor(rgb: 0xd52b1e, alpha: 0.32)
+            UIColor(rgb: 0xf6f1e4, alpha: 0.06),
+            UIColor(rgb: 0x0039a6, alpha: 0.34),
+            UIColor(rgb: 0xd52b1e, alpha: 0.22)
         ])
         russiaBackground.frame = hostView.containerView.bounds
         hostView.containerView.insertSubview(russiaBackground, at: 0)

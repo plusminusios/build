@@ -129,6 +129,22 @@ typedef enum {
 
 @end
 
+// Russia Edition: the tour comes from the bundled Russian localization, and the same letter/name styling the rest of
+// the interface gets (Cyrillic В/З drawn as V/Z, Telegram named Zovgram) applies here too.
+static NSString *RMIntroStyledString(NSString *string)
+{
+    if (string.length == 0) {
+        return string;
+    }
+    NSMutableString *result = [string mutableCopy];
+    [result replaceOccurrencesOfString:@"В" withString:@"V" options:0 range:NSMakeRange(0, result.length)];
+    [result replaceOccurrencesOfString:@"в" withString:@"v" options:0 range:NSMakeRange(0, result.length)];
+    [result replaceOccurrencesOfString:@"З" withString:@"Z" options:0 range:NSMakeRange(0, result.length)];
+    [result replaceOccurrencesOfString:@"з" withString:@"z" options:0 range:NSMakeRange(0, result.length)];
+    [result replaceOccurrencesOfString:@"Telegram" withString:@"Zovgram" options:0 range:NSMakeRange(0, result.length)];
+    return result;
+}
+
 @interface RMIntroViewController () <UIGestureRecognizerDelegate>
 {
     id _didEnterBackgroundObserver;
@@ -193,12 +209,12 @@ typedef enum {
         ];
         
         NSMutableDictionary *englishStrings = [[NSMutableDictionary alloc] init];
-        NSBundle *bundle = [NSBundle bundleWithPath:[[NSBundle mainBundle] pathForResource:@"en" ofType:@"lproj"]];
+        NSBundle *bundle = [NSBundle bundleWithPath:[[NSBundle mainBundle] pathForResource:@"ru" ofType:@"lproj"]];
         for (NSString *key in stringKeys) {
             if (bundle != nil) {
                 NSString *value = [bundle localizedStringForKey:key value:key table:nil];
                 if (value != nil) {
-                    englishStrings[key] = value;
+                    englishStrings[key] = RMIntroStyledString(value);
                 } else {
                     englishStrings[key] = key;
                 }
