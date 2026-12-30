@@ -491,7 +491,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         self.transitionDisposable.set(((state
         |> map { presentationData, stateAndArguments -> ItemListNodeTransition in
             let (state, arguments) = stateAndArguments
-            self.latestStateForGlassStyle.swap((presentationData, state, arguments))
+            let _ = self.latestStateForGlassStyle.swap((presentationData, state, arguments))
             if state.entries.count > 1 {
                 for i in 1 ..< state.entries.count {
                     assert(state.entries[i - 1].isLessThan(state.entries[i]))
@@ -555,6 +555,8 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         if let glassStyleObserver = self.glassStyleObserver {
             NotificationCenter.default.removeObserver(glassStyleObserver)
         }
+        self.transitionDisposable.dispose()
+        self.accessibilityReorderDisposable.dispose()
     }
     
     /// VoiceOver Move Up / Move Down (`itemListReorderAccessibilityCustomActions`): moves the row at `index` by one
@@ -649,11 +651,6 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
             }
             UIAccessibility.post(notification: .layoutChanged, argument: element)
         }
-    }
-    
-    deinit {
-        self.transitionDisposable.dispose()
-        self.accessibilityReorderDisposable.dispose()
     }
     
     override open func didLoad() {
