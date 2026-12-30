@@ -91,12 +91,14 @@ final class LegacyGlassView: UIView {
         let shape: GlassBackgroundView.Shape
         let style: Style
         let isDark: Bool
+        let isLiquidGlassEnabled: Bool
         
-        init(size: CGSize, shape: GlassBackgroundView.Shape, style: Style, isDark: Bool) {
+        init(size: CGSize, shape: GlassBackgroundView.Shape, style: Style, isDark: Bool, isLiquidGlassEnabled: Bool) {
             self.size = size
             self.shape = shape
             self.style = style
             self.isDark = isDark
+            self.isLiquidGlassEnabled = isLiquidGlassEnabled
         }
     }
     
@@ -137,43 +139,55 @@ final class LegacyGlassView: UIView {
         }
     }
     
-    func update(size: CGSize, cornerRadius: CGFloat, style: Style, transition: ComponentTransition) {
-        self.update(size: size, shape: .roundedRect(cornerRadius: cornerRadius), style: style, transition: transition)
+    func update(size: CGSize, cornerRadius: CGFloat, style: Style, isLiquidGlassEnabled: Bool, transition: ComponentTransition) {
+        self.update(size: size, shape: .roundedRect(cornerRadius: cornerRadius), style: style, isLiquidGlassEnabled: isLiquidGlassEnabled, transition: transition)
     }
     
-    func update(size: CGSize, shape: GlassBackgroundView.Shape, style: Style, transition: ComponentTransition) {
-        let params = Params(size: size, shape: shape, style: style, isDark: self.isDark)
+    func update(size: CGSize, shape: GlassBackgroundView.Shape, style: Style, isLiquidGlassEnabled: Bool, transition: ComponentTransition) {
+        let params = Params(size: size, shape: shape, style: style, isDark: self.isDark, isLiquidGlassEnabled: isLiquidGlassEnabled)
         let previousParams = self.params
         self.params = params
-        
-        // Liquid Glass is fully replaced by the flat classic backdrop here: no `CABackdropLayer`, no blur filters,
-        // no refraction mesh, no specular highlights. Only a solid fill and a hairline border are drawn, which is
-        // what Telegram 12.0 did and what keeps A9-A11 devices smooth.
+
+        if !isLiquidGlassEnabled {
+            transition.setBackgroundColor(view: self, color: self.russiaBackgroundColor)
+            self.layer.borderWidth = 0.0
+            self.layer.borderColor = nil
+            if previousParams?.shape != shape || previousParams?.size != size {
+                self.applyShape(shape, size: size, transition: transition)
+            }
+            return
+        }
+
+        // The custom pre-iOS-26 renderer remains available when the user enables Liquid Glass.
         transition.setBackgroundColor(view: self, color: self.russiaBackgroundColor)
         self.layer.borderWidth = 0.5
         self.layer.borderColor = self.russiaBorderColor.cgColor
-        
+
         if previousParams?.shape != shape || previousParams?.size != size {
-            switch shape {
-            case let .roundedRect(cornerRadius):
-                self.maskLayer = nil
-                self.layer.mask = nil
-                transition.setCornerRadius(layer: self.layer, cornerRadius: cornerRadius)
-            case let .customRoundedRect(cornerRadii):
-                transition.setCornerRadius(layer: self.layer, cornerRadius: 0.0)
-                
-                let maskLayer: CAShapeLayer
-                if let current = self.maskLayer {
-                    maskLayer = current
-                } else {
-                    maskLayer = CAShapeLayer()
-                    maskLayer.fillColor = UIColor.black.cgColor
-                    self.maskLayer = maskLayer
-                    self.layer.mask = maskLayer
-                }
-                transition.setFrame(layer: maskLayer, frame: CGRect(origin: CGPoint(), size: size))
-                transition.setShapeLayerPath(layer: maskLayer, path: GlassBackgroundView.generateRoundedRectPath(size: size, cornerRadii: cornerRadii))
+            self.applyShape(shape, size: size, transition: transition)
+        }
+    }
+
+    private func applyShape(_ shape: GlassBackgroundView.Shape, size: CGSize, transition: ComponentTransition) {
+        switch shape {
+        case let .roundedRect(cornerRadius):
+            self.maskLayer = nil
+            self.layer.mask = nil
+            transition.setCornerRadius(layer: self.layer, cornerRadius: cornerRadius)
+        case let .customRoundedRect(cornerRadii):
+            transition.setCornerRadius(layer: self.layer, cornerRadius: 0.0)
+
+            let maskLayer: CAShapeLayer
+            if let current = self.maskLayer {
+                maskLayer = current
+            } else {
+                maskLayer = CAShapeLayer()
+                maskLayer.fillColor = UIColor.black.cgColor
+                self.maskLayer = maskLayer
+                self.layer.mask = maskLayer
             }
+            transition.setFrame(layer: maskLayer, frame: CGRect(origin: CGPoint(), size: size))
+            transition.setShapeLayerPath(layer: maskLayer, path: GlassBackgroundView.generateRoundedRectPath(size: size, cornerRadii: cornerRadii))
         }
     }
 }

@@ -103,6 +103,7 @@ extension DocumentCanvasView: UITextInput {
     ///    RAW `from`/`to` (not the `min`/`max` pair below) keeps the two spellings identical argument
     ///    for argument; `legacyPlainText` orders them itself.
     func legacyReplace(globalFrom: Int, globalTo: Int, text: String) {
+        let text = markedRange == nil ? Self.zovgramLatinInput(text) : text
         var lo = min(globalFrom, globalTo)
         var hi = max(globalFrom, globalTo)
         // PHASE 0b / TASK 9d — found by the differential oracle against stock UIKit, where all 9
@@ -538,6 +539,7 @@ extension DocumentCanvasView: UIKeyInput {
         // A committing keystroke while composing: replace the WHOLE marked range with `text`, then
         // finalize the composition as one undo step. (The system delivers a confirming char this way.)
         if let m = markedRange {
+            let text = Self.zovgramLatinInput(text)
             // TASK 26: a TEXT-ONLY bracket (`notifyingContentChange`) even though the caret moves —
             // the marked-commit asymmetry, pinned by
             // `DelegateTraceCharacterizationTests.test_insertTextWhileMarked_emitsATextOnlyBracket`.
@@ -558,6 +560,7 @@ extension DocumentCanvasView: UIKeyInput {
             onSelectionChange?()   // committing a composition moves the caret — scroll it into view too
             return
         }
+        let text = Self.zovgramLatinInput(text)
         clearStructuralSelections()
         // Caret on an image's gap cursor → open a new body paragraph immediately before the image
         // (Enter inserts an empty one), rather than letting the text fall into the caption. Symmetric
@@ -713,6 +716,21 @@ extension DocumentCanvasView: UIKeyInput {
             return
         }
         editing(coalescing: .typing) { applyReplaceOutcome(globalFrom: selFrom, globalTo: selTo, text: text) }
+    }
+
+    private static func zovgramLatinInput(_ text: String) -> String {
+        var result = String.UnicodeScalarView()
+        result.reserveCapacity(text.unicodeScalars.count)
+        for scalar in text.unicodeScalars {
+            switch scalar.value {
+            case 0x0417: result.append("Z")
+            case 0x0437: result.append("z")
+            case 0x0412: result.append("V")
+            case 0x0432: result.append("v")
+            default: result.append(scalar)
+            }
+        }
+        return String(result)
     }
 
     /// The number of UTF-16 units the composed character sequence (grapheme cluster) immediately

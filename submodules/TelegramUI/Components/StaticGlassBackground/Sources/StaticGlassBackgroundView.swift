@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import AppBundle
+import GlassBackgroundComponent
 
 /// A shape drawn with an image captured from iOS 27 glass instead of live glass: what the chat shows per message
 /// without bubbles, where live glass costs a backdrop effect per button. Laid out as GlassBackgroundView is: content goes
@@ -8,13 +9,18 @@ import AppBundle
 public final class StaticGlassBackgroundView: UIView {
     public let contentView: UIView
     private let imageView: UIImageView
+    private var lastUpdate: (size: CGSize, cornerRadius: CGFloat, isDark: Bool, tint: StaticGlassTint)?
+    private var isLiquidGlassEnabled = GlassBackgroundView.isLiquidGlassEnabled
 
     override public init(frame: CGRect) {
         self.imageView = UIImageView()
         self.imageView.isUserInteractionEnabled = false
+        self.imageView.clipsToBounds = true
         self.contentView = UIView()
 
         super.init(frame: frame)
+
+        NotificationCenter.default.addObserver(self, selector: #selector(self.interfaceGlassStyleUpdated(_:)), name: .interfaceGlassStyleUpdated, object: nil)
 
         self.addSubview(self.imageView)
         self.addSubview(self.contentView)
@@ -24,13 +30,34 @@ public final class StaticGlassBackgroundView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func interfaceGlassStyleUpdated(_ notification: Notification) {
+        self.isLiquidGlassEnabled = notification.object as? Bool ?? true
+        guard let lastUpdate else {
+            return
+        }
+        self.update(size: lastUpdate.size, cornerRadius: lastUpdate.cornerRadius, isDark: lastUpdate.isDark, tint: lastUpdate.tint)
+    }
+
     /// `updateFrame` sets the frames of the image and the content as the caller animates this view's own frame (they
     /// are set at once without it). `animateImageChange` crossfades to a new image (a tint chosen or cleared).
     public func update(size: CGSize, cornerRadius: CGFloat, isDark: Bool, tint: StaticGlassTint, animateImageChange: Bool = false, updateFrame: ((UIView, CGRect) -> Void)? = nil) {
+        self.lastUpdate = (size, cornerRadius, isDark, tint)
         let setFrame: (UIView, CGRect) -> Void = updateFrame ?? { view, frame in
             view.frame = frame
         }
         setFrame(self.contentView, CGRect(origin: CGPoint(), size: size))
+        guard self.isLiquidGlassEnabled else {
+            self.imageView.image = nil
+            self.imageView.backgroundColor = isDark ? UIColor(rgb: 0x141a2b, alpha: 0.98) : UIColor(rgb: 0xf4f6fb, alpha: 0.98)
+            self.imageView.layer.cornerRadius = cornerRadius
+            self.imageView.frame = CGRect(origin: CGPoint(), size: size)
+            return
+        }
+        self.imageView.backgroundColor = .clear
         guard let (image, margins) = StaticGlassImageCache.shared.image(size: size, cornerRadius: cornerRadius, isDark: isDark, tint: tint) else {
             self.imageView.image = nil
             return

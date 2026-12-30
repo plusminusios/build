@@ -2,9 +2,7 @@ import Foundation
 import UIKit
 import Display
 import AsyncDisplayKit
-import TelegramCore
 import SSignalKit
-import SwiftSignalKit
 import TelegramPresentationData
 import LegacyComponents
 import SolidRoundedButtonNode
@@ -16,69 +14,28 @@ public final class AuthorizationSequenceSplashController: ViewController {
         return self.displayNode as! AuthorizationSequenceSplashControllerNode
     }
     
-    private let accountManager: AccountManager<TelegramAccountManagerTypes>
-    private let account: UnauthorizedAccount
     private let theme: PresentationTheme
     
     private let controller: RMIntroViewController
     
     private var validLayout: ContainerViewLayout?
     
-    var nextPressed: ((PresentationStrings?) -> Void)?
-    
-    private let suggestedLocalization = Promise<SuggestedLocalizationInfo?>()
-    private let activateLocalizationDisposable = MetaDisposable()
+    var nextPressed: (() -> Void)?
+    private var didPressNext = false
     
     private let startButton: SolidRoundedButtonNode
     
-    init(accountManager: AccountManager<TelegramAccountManagerTypes>, account: UnauthorizedAccount, theme: PresentationTheme) {
-        self.accountManager = accountManager
-        self.account = account
+    init(theme: PresentationTheme) {
         self.theme = theme
-        
-        self.suggestedLocalization.set(.single(nil))
-        let suggestedLocalization = self.suggestedLocalization
-        
-        let localizationSignal = SSignal(generator: { subscriber in
-            let disposable = suggestedLocalization.get().start(next: { localization in
-                guard let localization = localization else {
-                    return
-                }
-                
-                var continueWithLanguageString: String = "Continue"
-                for entry in localization.extractedEntries {
-                    switch entry {
-                        case let .string(key, value):
-                            if key == "Login.ContinueWithLocalization" {
-                                continueWithLanguageString = value
-                            }
-                        default:
-                            break
-                    }
-                }
-                
-                if let available = localization.availableLocalizations.first, available.languageCode != "en" {
-                    let value = TGSuggestedLocalization(info: TGAvailableLocalization(title: available.title, localizedTitle: available.localizedTitle, code: available.languageCode), continueWithLanguageString: continueWithLanguageString, chooseLanguageString: "Choose Language", chooseLanguageOtherString: "Choose Language", englishLanguageNameString: "English")
-                    subscriber.putNext(value)
-                }
-            }, completed: {
-                subscriber.putCompletion()
-            })
-            
-            return SBlockDisposable(block: {
-                disposable.dispose()
-            })
-        })
-        
-        self.controller = RMIntroViewController(backgroundColor: theme.list.plainBackgroundColor, primaryColor: theme.list.itemPrimaryTextColor, buttonColor: theme.intro.startButtonColor, accentColor: theme.list.itemAccentColor, regularDotColor: theme.intro.dotColor, highlightedDotColor: theme.list.itemAccentColor, suggestedLocalizationSignal: localizationSignal)
-        
-        // The tour is shown in English (it reads the en bundle); the page indicator's VoiceOver label follows it.
+
+        self.controller = RMIntroViewController(backgroundColor: theme.list.plainBackgroundColor, primaryColor: theme.list.itemPrimaryTextColor, buttonColor: theme.intro.startButtonColor, accentColor: theme.list.itemAccentColor, regularDotColor: theme.intro.dotColor, highlightedDotColor: theme.list.itemAccentColor, suggestedLocalizationSignal: SSignal.complete())
+
         self.controller.pageAccessibilityLabel = defaultPresentationStrings.VoiceOver_Common_Page
         self.controller.pageAccessibilityValue = { page, count in
             return defaultPresentationStrings.Items_NOfM("\(page)", "\(count)").string
         }
 
-        self.startButton = SolidRoundedButtonNode(title: defaultPresentationStrings.Tour_StartButton, theme: SolidRoundedButtonTheme(theme: theme), glass: false, height: 50.0, cornerRadius: 50.0 * 0.5, isShimmering: true)
+        self.startButton = SolidRoundedButtonNode(title: defaultPresentationStrings.Tour_StartButton, theme: SolidRoundedButtonTheme(theme: theme), glass: false, height: 50.0, cornerRadius: 16.0, isShimmering: false)
         self.startButton.accessibilityIdentifier = "Auth.Welcome.StartButton"
 
         super.init(navigationBarPresentationData: nil)
@@ -90,16 +47,11 @@ public final class AuthorizationSequenceSplashController: ViewController {
         self.statusBar.statusBarStyle = theme.intro.statusBarStyle.style
         
         self.controller.startMessaging = { [weak self] in
-            self?.activateLocalization("en")
-        }
-        self.controller.startMessagingInAlternativeLanguage = { [weak self] code in
-            if let code = code {
-                self?.activateLocalization(code)
-            }
+            self?.pressNext()
         }
         
         self.startButton.pressed = { [weak self] in
-            self?.activateLocalization("en")
+            self?.pressNext()
         }
         
         self.controller.createStartButton = { [weak self] width in
@@ -110,10 +62,6 @@ public final class AuthorizationSequenceSplashController: ViewController {
     
     required init(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-    
-    deinit {
-        self.activateLocalizationDisposable.dispose()
     }
     
     public override func loadDisplayNode() {
@@ -173,6 +121,7 @@ public final class AuthorizationSequenceSplashController: ViewController {
     
     public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        self.didPressNext = false
         self.addControllerIfNeeded()
         self.controller.viewWillAppear(false)
     }
@@ -214,67 +163,11 @@ public final class AuthorizationSequenceSplashController: ViewController {
         }
     }
     
-    private func activateLocalization(_ code: String) {
-        let currentCode = self.accountManager.transaction { transaction -> String in
-            if let current = transaction.getSharedData(SharedDataKeys.localizationSettings)?.get(LocalizationSettings.self) {
-                return current.primaryComponent.languageCode
-            } else {
-                return "ru"
-            }
+    private func pressNext() {
+        guard !self.didPressNext, self.navigationController?.viewControllers.last === self, let nextPressed = self.nextPressed else {
+            return
         }
-        let suggestedCode = self.suggestedLocalization.get()
-        |> map { localization -> String? in
-            return localization?.availableLocalizations.first?.languageCode
-        }
-        
-        let _ = (combineLatest(currentCode, suggestedCode)
-        |> take(1)
-        |> deliverOnMainQueue).start(next: { [weak self] currentCode, suggestedCode in
-            guard let strongSelf = self else {
-                return
-            }
-            
-            if let suggestedCode = suggestedCode {
-                _ = TelegramEngineUnauthorized(account: strongSelf.account).localization.markSuggestedLocalizationAsSeenInteractively(languageCode: suggestedCode).start()
-            }
-            
-            if currentCode == code {
-                strongSelf.pressNext(strings: nil)
-                return
-            }
-            
-            strongSelf.controller.isEnabled = false
-            strongSelf.startButton.alpha = 0.6
-            let accountManager = strongSelf.accountManager
-            
-            strongSelf.activateLocalizationDisposable.set(TelegramEngineUnauthorized(account: strongSelf.account).localization.downloadAndApplyLocalization(accountManager: accountManager, languageCode: code).start(completed: {
-                let _ = (accountManager.transaction { transaction -> PresentationStrings? in
-                    let localizationSettings: LocalizationSettings?
-                    if let current = transaction.getSharedData(SharedDataKeys.localizationSettings)?.get(LocalizationSettings.self) {
-                        localizationSettings = current
-                    } else {
-                        localizationSettings = nil
-                    }
-                    let stringsValue: PresentationStrings
-                    if let localizationSettings = localizationSettings {
-                        stringsValue = PresentationStrings(primaryComponent: PresentationStrings.Component(languageCode: localizationSettings.primaryComponent.languageCode, localizedName: localizationSettings.primaryComponent.localizedName, pluralizationRulesCode: localizationSettings.primaryComponent.customPluralizationCode, dict: dictFromLocalization(localizationSettings.primaryComponent.localization)), secondaryComponent: localizationSettings.secondaryComponent.flatMap({ PresentationStrings.Component(languageCode: $0.languageCode, localizedName: $0.localizedName, pluralizationRulesCode: $0.customPluralizationCode, dict: dictFromLocalization($0.localization)) }), groupingSeparator: "")
-                    } else {
-                        stringsValue = defaultPresentationStrings
-                    }
-                    return stringsValue
-                }
-                |> deliverOnMainQueue).start(next: { strings in
-                    self?.controller.isEnabled = true
-                    self?.startButton.alpha = 1.0
-                    self?.pressNext(strings: strings)
-                })
-            }))
-        })
-    }
-    
-    private func pressNext(strings: PresentationStrings?) {
-        if let navigationController = self.navigationController, navigationController.viewControllers.last === self {
-            self.nextPressed?(strings)
-        }
+        self.didPressNext = true
+        nextPressed()
     }
 }

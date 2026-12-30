@@ -10,6 +10,21 @@ import RichTextInputDecUpstream
 /// is mid-edit, which is what made every nested correction fragile (spec §1).
 @available(iOS 18.4, *)
 extension RichTextEngineEditorView {
+    internal static func zovgramLatinInput(_ text: String) -> String {
+        var result = String.UnicodeScalarView()
+        result.reserveCapacity(text.unicodeScalars.count)
+        for scalar in text.unicodeScalars {
+            switch scalar.value {
+            case 0x0417: result.append("Z")
+            case 0x0437: result.append("z")
+            case 0x0412: result.append("V")
+            case 0x0432: result.append("v")
+            default: result.append(scalar)
+            }
+        }
+        return String(result)
+    }
+
     internal enum SurfaceDecision {
         case forward(String)
         case veto
@@ -51,6 +66,13 @@ extension RichTextEngineEditorView {
     /// The decision for `text` replacing `range` (engine axis). Only a text containing a newline or
     /// a range across blocks can be structural; everything else is forwarded unread.
     internal func decideTextInput(range: NSRange, text: String) -> SurfaceDecision {
+        let text = Self.zovgramLatinInput(text)
+        // Provisional marked-text updates never reach this gate: the input host sends those directly
+        // to the engine. The confirming insertText delivery is transformed, then forwarded without
+        // applying structural keystroke rules to the IME's replacement range.
+        if engine.markedTextRange != nil {
+            return .forward(text)
+        }
         let hasNewline = text.contains("\n")
         // The gate's half of the structural-selection Backspace. Asked here, before any range
         // reasoning, because the selection is what decides it — not where the range happens to fall.

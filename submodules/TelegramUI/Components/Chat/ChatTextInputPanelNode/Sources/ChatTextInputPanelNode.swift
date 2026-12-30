@@ -6267,7 +6267,8 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
 
         self.updateActivity()
         
-        var cleanText = text
+        let hasMarkedText = (richTextInputNode.inputView as? ChatInputTextView)?.markedTextRange != nil
+        var cleanText = hasMarkedText ? text : zovgramLatinInput(text)
         let removeSequences: [String] = ["\u{202d}", "\u{202c}"]
         for sequence in removeSequences {
             inner: while true {

@@ -501,6 +501,7 @@ public final class TabBarComponent: Component {
     /// A horizontal regular bar takes iOS 27's portrait tab bar layout (`tabBarSystemItemsLayout`); without it, its
     /// items share the available width (`tabBarItemsLayout`), as where iOS would switch to its wide bar.
     public let usesSystemLayout: Bool
+    private let liquidGlassEnabled: Bool
 
     public init(
         theme: PresentationTheme,
@@ -526,6 +527,7 @@ public final class TabBarComponent: Component {
         self.axis = axis
         self.isCompact = isCompact
         self.usesSystemLayout = usesSystemLayout
+        self.liquidGlassEnabled = GlassBackgroundView.isLiquidGlassEnabled
     }
     
     public static func ==(lhs: TabBarComponent, rhs: TabBarComponent) -> Bool {
@@ -560,6 +562,9 @@ public final class TabBarComponent: Component {
             return false
         }
         if lhs.usesSystemLayout != rhs.usesSystemLayout {
+            return false
+        }
+        if lhs.liquidGlassEnabled != rhs.liquidGlassEnabled {
             return false
         }
         return true
@@ -610,6 +615,8 @@ public final class TabBarComponent: Component {
             self.contextGestureContainerView.isGestureEnabled = true
             
             super.init(frame: frame)
+
+            NotificationCenter.default.addObserver(self, selector: #selector(self.interfaceGlassStyleUpdated(_:)), name: .interfaceGlassStyleUpdated, object: nil)
             
             if #available(iOS 17.0, *) {
                 self.traitOverrides.verticalSizeClass = .compact
@@ -692,8 +699,13 @@ public final class TabBarComponent: Component {
         required public init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented")
         }
+
+        @objc private func interfaceGlassStyleUpdated(_ notification: Notification) {
+            self.state?.updated(transition: .immediate, isLocal: true)
+        }
         
         deinit {
+            NotificationCenter.default.removeObserver(self)
             self.pendingDoubleTapItem?.timer.invalidate()
         }
         
@@ -1107,7 +1119,7 @@ public final class TabBarComponent: Component {
                 lensSelectionFrame = CGRect(x: 0.0, y: 0.0, width: 48.0, height: 48.0)
             }
             
-            self.liquidLensView.update(size: lensSize, cornerRadius: component.axis == .vertical ? lensSize.width * 0.5 : nil, selectionOrigin: lensSelectionFrame.origin, selectionSize: lensSelectionFrame.size, inset: 4.0, isDark: component.theme.overallDarkAppearance, isLifted: self.selectionGestureState != nil && component.isLiftedStateEnabled, isCollapsed: isLensCollapsed, transition: transition)
+            self.liquidLensView.update(size: lensSize, cornerRadius: component.axis == .vertical ? lensSize.width * 0.5 : nil, selectionOrigin: lensSelectionFrame.origin, selectionSize: lensSelectionFrame.size, inset: 4.0, isDark: component.theme.overallDarkAppearance, isLifted: component.liquidGlassEnabled && self.selectionGestureState != nil && component.isLiftedStateEnabled, isCollapsed: isLensCollapsed, transition: transition)
 
             var size = tabsSize
 

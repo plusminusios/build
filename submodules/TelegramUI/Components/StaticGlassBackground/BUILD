@@ -16,6 +16,7 @@ swift_library(
     ],
     deps = [
         "//submodules/AppBundle",
+        "//submodules/TelegramUI/Components/GlassBackgroundComponent",
     ],
     visibility = [
         "//visibility:public",

@@ -101,6 +101,7 @@ extension RichTextEngineEditorView {
     /// That is what keeps a host-driven mutation's notification observable in the caller's own turn
     /// while still never running consumer code inside the engine's `-processEditing`.
     public func insertText(_ text: String) {
+        // The engine's gate owns keyboard normalization and knows when marked text is active.
         deliveringChangeNotification { engine.insertText(text) }
     }
 

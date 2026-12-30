@@ -9,6 +9,24 @@ import TextFormat
 import AccountContext
 import TextNodeWithEntities
 
+/// Keyboard text substitutions used by the Zovgram composer. Every replacement is one UTF-16
+/// code unit, so UITextInput ranges and caret offsets remain unchanged.
+@inline(__always)
+public func zovgramLatinInput(_ text: String) -> String {
+    var result = String.UnicodeScalarView()
+    result.reserveCapacity(text.unicodeScalars.count)
+    for scalar in text.unicodeScalars {
+        switch scalar.value {
+        case 0x0417: result.append("Z") // З
+        case 0x0437: result.append("z") // з
+        case 0x0412: result.append("V") // В
+        case 0x0432: result.append("v") // в
+        default: result.append(scalar)
+        }
+    }
+    return String(result)
+}
+
 public protocol ChatInputTextNodeDelegate: AnyObject {
     func chatInputTextNodeDidUpdateText()
     func chatInputTextNodeShouldReturn(modifierFlags: UIKeyModifierFlags) -> Bool

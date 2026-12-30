@@ -623,7 +623,12 @@ public final class RichTextEditorChatInputNode: ASDisplayNode, ChatRichTextInput
     /// for the editor's emoji-view provider exactly as it would be by `setInputContent`. `false` — the
     /// editor has no such verb (the non-engine native editor) — leaves the chat on its old path.
     public func insertTextOnUsersBehalf(_ text: NSAttributedString) -> Bool {
-        let content = ChatInputContent(blocks: [.paragraph(ChatInputParagraph(runs: chatInputRuns(fromAttributedString: text)))])
+        let input = NSMutableAttributedString()
+        text.enumerateAttributes(in: NSRange(location: 0, length: text.length)) { attributes, range, _ in
+            let part = (text.string as NSString).substring(with: range)
+            input.append(NSAttributedString(string: zovgramLatinInput(part), attributes: attributes))
+        }
+        let content = ChatInputContent(blocks: [.paragraph(ChatInputParagraph(runs: chatInputRuns(fromAttributedString: input)))])
         let converted = document(
             fromChatInputContent: content,
             registerEmoji: { [weak self] fileId, file in self?.registerEmojiRef(fileId: fileId, file: file) ?? EmojiRef(id: String(fileId), instanceID: BlockID.generate().rawValue, altText: nil) },

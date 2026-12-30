@@ -7,6 +7,15 @@ import UIKitRuntimeUtils
 import CoreImage
 import AppBundle
 
+public enum InterfaceGlassStyle: Equatable {
+    case liquid
+    case flat
+}
+
+public extension Notification.Name {
+    static let interfaceGlassStyleUpdated = Notification.Name("Zovgram.InterfaceGlassStyleUpdated")
+}
+
 private final class ContentContainer: UIView {
     private let maskContentView: UIView
     
@@ -652,7 +661,29 @@ public class GlassBackgroundView: UIView {
     /// The shape the legacy shadow image was drawn for (the clamped radii for a custom one).
     private var shadowImageShape: Shape?
 
-    public static var useCustomGlassImpl: Bool = true
+    /// Selects the pre-iOS-26 custom renderer when the platform supports native glass.
+    /// Kept separate from the user-facing interface style for existing callers and tests.
+    public static var useCustomGlassImpl: Bool = false
+    private static var storedInterfaceStyle: InterfaceGlassStyle = .liquid
+    public static var interfaceStyle: InterfaceGlassStyle {
+        return self.storedInterfaceStyle
+    }
+
+    public static var isLiquidGlassEnabled: Bool {
+        return self.storedInterfaceStyle == .liquid
+    }
+
+    public static func setInterfaceStyle(_ style: InterfaceGlassStyle) {
+        guard self.isLiquidGlassEnabled != (style == .liquid) else {
+            return
+        }
+        self.storedInterfaceStyle = style
+        NotificationCenter.default.post(name: .interfaceGlassStyleUpdated, object: style == .liquid)
+    }
+
+    fileprivate static func flatColor(isDark: Bool) -> UIColor {
+        return isDark ? UIColor(rgb: 0x141a2b, alpha: 0.98) : UIColor(rgb: 0xf4f6fb, alpha: 0.98)
+    }
 
     /// The backdrop luminance native glass sees (`EffectSettingsContainerView`'s limits, applied to every luma UIKit
     /// reports by the `backdropLayer:didChangeLuma:` override in UIKitRuntimeUtils): the whole range on the theme's
@@ -680,9 +711,12 @@ public class GlassBackgroundView: UIView {
             self.legacyHighlightContainerView = nil
             self.legacyHighlightClippingContext = nil
             
-            let glassEffect = UIGlassEffect(style: .regular)
-            glassEffect.isInteractive = false
+            let glassEffect: UIGlassEffect? = GlassBackgroundView.isLiquidGlassEnabled ? UIGlassEffect(style: .regular) : nil
+            glassEffect?.isInteractive = false
             let nativeView = UIVisualEffectView(effect: glassEffect)
+            if !GlassBackgroundView.isLiquidGlassEnabled {
+                nativeView.backgroundColor = GlassBackgroundView.flatColor(isDark: false)
+            }
             self.nativeViewClippingContext = ClippingShapeContext(view: nativeView)
             self.nativeView = nativeView
             
@@ -720,6 +754,8 @@ public class GlassBackgroundView: UIView {
         self.contentContainer = ContentContainer(maskContentView: self.maskContentView)
         
         super.init(frame: frame)
+
+        NotificationCenter.default.addObserver(self, selector: #selector(self.interfaceGlassStyleUpdated(_:)), name: .interfaceGlassStyleUpdated, object: nil)
         
         if let shadowView = self.shadowView {
             self.addSubview(shadowView)
@@ -747,6 +783,30 @@ public class GlassBackgroundView: UIView {
     
     required public init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc private func interfaceGlassStyleUpdated(_ notification: Notification) {
+        guard let params = self.params else {
+            return
+        }
+        if let nativeView = self.nativeView {
+            if GlassBackgroundView.isLiquidGlassEnabled {
+                if #available(iOS 26.0, *) {
+                    let nativeTint = params.tintColor.nativeEffect(isDark: params.isDark)
+                    let effect = UIGlassEffect(style: nativeTint.isClear ? .clear : .regular)
+                    effect.tintColor = nativeTint.color
+                    effect.isInteractive = params.isInteractive
+                    nativeView.effect = effect
+                }
+                nativeView.backgroundColor = .clear
+            } else {
+                nativeView.effect = nil
+                nativeView.backgroundColor = GlassBackgroundView.flatColor(isDark: params.isDark)
+            }
+            nativeViewClippingContext?.update(shape: params.shape, size: nativeView.bounds.size, transition: .immediate)
+            nativeView.overrideUserInterfaceStyle = params.isDark ? .dark : .light
+        }
+        self.update(size: self.bounds.size, shape: params.shape, isDark: params.isDark, tintColor: params.tintColor, isInteractive: params.isInteractive, isVisible: params.isVisible, transition: .immediate)
     }
     
     @objc private func onHighlightGesture(_ recognizer: GlassHighlightGestureRecognizer) {
@@ -832,6 +892,9 @@ public class GlassBackgroundView: UIView {
             }
             nativeView.overrideUserInterfaceStyle = isDark ? .dark : .light
         }
+        if let nativeView = self.nativeView, !GlassBackgroundView.isLiquidGlassEnabled {
+            nativeView.backgroundColor = isVisible ? GlassBackgroundView.flatColor(isDark: isDark) : .clear
+        }
         if let legacyView = self.legacyView {
             let style: LegacyGlassView.Style
             switch tintColor.kind {
@@ -848,7 +911,7 @@ public class GlassBackgroundView: UIView {
                 }
             }
             legacyView.isDark = isDark
-            legacyView.update(size: size, shape: shape, style: style, transition: transition)
+            legacyView.update(size: size, shape: shape, style: style, isLiquidGlassEnabled: GlassBackgroundView.isLiquidGlassEnabled, transition: transition)
             transition.setFrame(view: legacyView, frame: CGRect(origin: CGPoint(), size: size))
             transition.setAlpha(view: legacyView, alpha: isVisible ? 1.0 : 0.0)
             
@@ -958,13 +1021,13 @@ public class GlassBackgroundView: UIView {
                 #if DEBUG
                 //foregroundView.image = nil
                 #endif
-                transition.setAlpha(view: foregroundView, alpha: isVisible ? 1.0 : 0.0)
+                transition.setAlpha(view: foregroundView, alpha: isVisible && GlassBackgroundView.isLiquidGlassEnabled ? 1.0 : 0.0)
             } else {
                 if let nativeView = self.nativeView {
                     if #available(iOS 26.0, *) {
                         var glassEffect: UIGlassEffect?
                         
-                        if isVisible {
+                        if isVisible && GlassBackgroundView.isLiquidGlassEnabled {
                             let nativeTint = tintColor.nativeEffect(isDark: isDark)
                             let glassEffectValue = UIGlassEffect(style: nativeTint.isClear ? .clear : .regular)
                             glassEffectValue.tintColor = nativeTint.color
@@ -1011,6 +1074,9 @@ public class GlassBackgroundView: UIView {
         
         if let nativeParamsView = self.nativeParamsView {
             transition.setFrame(view: nativeParamsView, frame: CGRect(origin: CGPoint(x: 0.0, y: 0.0), size: size))
+            if !GlassBackgroundView.isLiquidGlassEnabled {
+                self.nativeView?.backgroundColor = isVisible ? GlassBackgroundView.flatColor(isDark: isDark) : .clear
+            }
         }
         transition.setFrame(view: self.maskContainerView, frame: CGRect(origin: CGPoint(), size: CGSize(width: size.width + shadowInset * 2.0, height: size.height + shadowInset * 2.0)))
         transition.setFrame(view: self.maskContentView, frame: CGRect(origin: CGPoint(x: shadowInset, y: shadowInset), size: size))
@@ -1069,11 +1135,12 @@ public final class GlassBackgroundContainerView: UIView {
     /// How close two shapes come before they merge (`UIGlassContainerEffect.spacing`, which UIKit passes on unchanged as
     /// the container's SDF smoothness: measured on iOS 27). Only native glass merges (`mergesShapes`).
     public let spacing: CGFloat
+    private var isDark: Bool = false
 
     /// Whether containers merge the glass shapes in them: native glass does, the custom implementation (before iOS 26, or
     /// `GlassBackgroundView.useCustomGlassImpl`) only stacks them.
     public static var mergesShapes: Bool {
-        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl {
+        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl, GlassBackgroundView.isLiquidGlassEnabled {
             return true
         }
         return false
@@ -1082,8 +1149,8 @@ public final class GlassBackgroundContainerView: UIView {
     public init(spacing: CGFloat = 7.0) {
         self.spacing = spacing
         if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl {
-            let effect = UIGlassContainerEffect()
-            effect.spacing = spacing
+            let effect: UIGlassContainerEffect? = GlassBackgroundView.isLiquidGlassEnabled ? UIGlassContainerEffect() : nil
+            effect?.spacing = spacing
             let nativeView = UIVisualEffectView(effect: effect)
             self.nativeView = nativeView
             
@@ -1099,6 +1166,14 @@ public final class GlassBackgroundContainerView: UIView {
         }
         
         super.init(frame: CGRect())
+
+        if let nativeView = self.nativeView {
+            // This view groups the individual glass surfaces below it. A flat fill here would
+            // paint the whole group's rectangular bounds behind those surfaces.
+            nativeView.backgroundColor = .clear
+        }
+
+        NotificationCenter.default.addObserver(self, selector: #selector(self.interfaceGlassStyleUpdated(_:)), name: .interfaceGlassStyleUpdated, object: nil)
         
         if let nativeParamsView = self.nativeParamsView {
             self.addSubview(nativeParamsView)
@@ -1109,6 +1184,23 @@ public final class GlassBackgroundContainerView: UIView {
     
     required public init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc private func interfaceGlassStyleUpdated(_ notification: Notification) {
+        guard let nativeView = self.nativeView else {
+            return
+        }
+        if #available(iOS 26.0, *) {
+            if GlassBackgroundView.isLiquidGlassEnabled {
+                let effect = UIGlassContainerEffect()
+                effect.spacing = self.spacing
+                nativeView.effect = effect
+                nativeView.backgroundColor = .clear
+            } else {
+                nativeView.effect = nil
+                nativeView.backgroundColor = .clear
+            }
+        }
     }
     
     override public func didAddSubview(_ subview: UIView) {
@@ -1206,11 +1298,13 @@ public final class GlassBackgroundContainerView: UIView {
     }
 
     public func update(size: CGSize, isDark: Bool, transition: ComponentTransition) {
+        self.isDark = isDark
         if let nativeParamsView = self.nativeParamsView, let nativeView = self.nativeView {
             let lumaRange = GlassBackgroundView.adaptiveLumaRange(isDark: isDark)
             nativeParamsView.lumaMin = lumaRange.min
             nativeParamsView.lumaMax = lumaRange.max
             nativeView.overrideUserInterfaceStyle = isDark ? .dark : .light
+            nativeView.backgroundColor = .clear
             if let nativeParamsView = self.nativeParamsView {
                 transition.setFrame(view: nativeParamsView, frame: CGRect(origin: CGPoint(x: 0.0, y: 0.0), size: size))
             }

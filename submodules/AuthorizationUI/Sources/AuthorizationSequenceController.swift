@@ -142,12 +142,9 @@ public final class AuthorizationSequenceController: NavigationController, ASAuth
         if let currentController = currentController {
             controller = currentController
         } else {
-            controller = AuthorizationSequenceSplashController(accountManager: self.sharedContext.accountManager, account: self.account, theme: self.presentationData.theme)
-            controller.nextPressed = { [weak self] strings in
+            controller = AuthorizationSequenceSplashController(theme: self.presentationData.theme)
+            controller.nextPressed = { [weak self] in
                 if let strongSelf = self {
-                    if let strings = strings {
-                        strongSelf.presentationData = strongSelf.presentationData.withStrings(strings)
-                    }
                     let masterDatacenterId = strongSelf.account.masterDatacenterId
                     let isTestingEnvironment = strongSelf.account.testingEnvironment
                     

@@ -1431,13 +1431,9 @@ static BOOL TGIDDirectionIsBackward(UITextDirection direction) {
     }
 }
 
-/// The gate's answer for `text` at `range`, or `text` itself when there is no gate or a
-/// composition is in progress (an IME owns the text until it commits).
+/// The gate's answer for `text` at `range`, or `text` itself when there is no gate. Provisional
+/// marked-text updates use setMarkedText: directly; insertText: while marked is the commit delivery.
 - (nullable NSString *)tgid_textThroughGate:(NSString *)text replacing:(NSRange)range {
-    if (self.markedTextRange != nil) {
-        // A commit through `insertText:` is the composition's last candidate: the host's marked-text rule.
-        return [self tgid_filteredMarkedText:text] ?: text;
-    }
     if (self.tgid_textInputGate == nil || range.location == NSNotFound) {
         return text;
     }

@@ -310,7 +310,8 @@ API_AVAILABLE(ios(18.4))
 /// keyboard's own replaces (autocorrect, predictive text) — consulted BEFORE the controller edits,
 /// with the canonical range the text replaces and the text. Return the text to forward (the same,
 /// or a transform), or nil to forward nothing. The host may issue its own edits through the view's
-/// API before it returns; they are ordinary top-level edits. Not consulted while marked text exists.
+/// API before it returns; they are ordinary top-level edits. Provisional setMarkedText: deliveries
+/// bypass the gate; an insertText: confirmation can reach it while marked text exists.
 /// Same shape and reason as `tgid_deleteBackwardHandler`: what a newline means inside a container
 /// is a host concept (surface-gate spec §3.1).
 /// A selection deletion (`deleteBackward` with a selection, `cut:`) is issued as `replaceRange:withText:`

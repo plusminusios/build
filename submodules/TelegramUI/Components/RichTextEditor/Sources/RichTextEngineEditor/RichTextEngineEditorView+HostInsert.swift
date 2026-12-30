@@ -65,7 +65,7 @@ extension RichTextEngineEditorView {
         insertText(run.text)
         // Linked only when the gate forwarded the text as it was given (a refusal, or a one-line field
         // rewriting it, leaves nothing to link): the range ending at the caret must hold exactly it.
-        let typed = EngineDocumentBridge.engineText(run.text)
+        let typed = EngineDocumentBridge.engineText(Self.zovgramLatinInput(run.text))
         let length = (typed as NSString).length
         let caret = engineSelectedRange
         guard caret.length == 0, caret.location >= length else { return }

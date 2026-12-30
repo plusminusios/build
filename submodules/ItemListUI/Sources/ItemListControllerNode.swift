@@ -102,7 +102,7 @@ public enum RussiaInterfaceSettings {
     /// Native glass on iOS 26 when Liquid Glass is on, the flat 12.0 backdrop when it is off. Called before the UI is
     /// created at launch and after the switch flips.
     public static func applyToGlass() {
-        GlassBackgroundView.useCustomGlassImpl = !self.isLiquidGlassEnabled
+        GlassBackgroundView.setInterfaceStyle(self.isLiquidGlassEnabled ? .liquid : .flat)
     }
 }
 
@@ -314,6 +314,8 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
     
     private let transitionDisposable = MetaDisposable()
     private let accessibilityReorderDisposable = MetaDisposable()
+    private var glassStyleObserver: NSObjectProtocol?
+    private let latestStateForGlassStyle = Atomic<(presentationData: ItemListPresentationData, state: ItemListNodeState, arguments: Any)?>(value: nil)
     /// VoiceOver Move Up/Down in flight: the order it started from and the moved entry (`accessibilityMoveItem`).
     private var pendingAccessibilityReorder: (id: Int, previousOrder: [AnyHashable], movedId: AnyHashable)?
     private var nextAccessibilityReorderId: Int = 0
@@ -365,6 +367,10 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         self.rightOverlayNode.isUserInteractionEnabled = false
         
         super.init()
+
+        self.glassStyleObserver = NotificationCenter.default.addObserver(forName: .interfaceGlassStyleUpdated, object: nil, queue: .main) { [weak self] _ in
+            self?.refreshEntriesForGlassStyleChange()
+        }
         
         self.setViewBlock({ [weak controller] in
             return ItemListControllerNodeView(controller: controller)
@@ -485,6 +491,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         self.transitionDisposable.set(((state
         |> map { presentationData, stateAndArguments -> ItemListNodeTransition in
             let (state, arguments) = stateAndArguments
+            self.latestStateForGlassStyle.swap((presentationData, state, arguments))
             if state.entries.count > 1 {
                 for i in 1 ..< state.entries.count {
                     assert(state.entries[i - 1].isLessThan(state.entries[i]))
@@ -509,6 +516,45 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                 strongSelf.enqueueTransition(transition)
             }
         }))
+    }
+
+    private func refreshEntriesForGlassStyleChange() {
+        guard let latest = self.latestStateForGlassStyle.with({ $0 }) else {
+            return
+        }
+        let entries = preparedItemListNodeEntryTransition(
+            from: latest.state.entries,
+            to: latest.state.entries,
+            presentationData: latest.presentationData,
+            arguments: latest.arguments,
+            presentationDataUpdated: true
+        )
+        self.enqueueTransition(ItemListNodeTransition(
+            theme: latest.presentationData.theme,
+            strings: latest.presentationData.strings,
+            entries: entries,
+            updateStyle: nil,
+            emptyStateItem: latest.state.emptyStateItem,
+            searchItem: latest.state.searchItem,
+            toolbarItem: latest.state.toolbarItem,
+            headerItem: latest.state.headerItem,
+            footerItem: latest.state.footerItem,
+            focusItemTag: latest.state.focusItemTag,
+            ensureVisibleItemTag: latest.state.ensureVisibleItemTag,
+            scrollToItem: nil,
+            firstTime: false,
+            animated: false,
+            animateAlpha: false,
+            crossfade: false,
+            mergedEntries: latest.state.entries,
+            scrollEnabled: latest.state.scrollEnabled
+        ))
+    }
+
+    deinit {
+        if let glassStyleObserver = self.glassStyleObserver {
+            NotificationCenter.default.removeObserver(glassStyleObserver)
+        }
     }
     
     /// VoiceOver Move Up / Move Down (`itemListReorderAccessibilityCustomActions`): moves the row at `index` by one

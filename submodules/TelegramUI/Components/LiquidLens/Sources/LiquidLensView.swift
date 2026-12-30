@@ -38,7 +38,19 @@ private final class RestingBackgroundView: UIVisualEffectView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func update(isDark: Bool) {
+    func update(isDark: Bool, isLiquidGlassEnabled: Bool) {
+        if !isLiquidGlassEnabled {
+            self.effect = nil
+            self.backgroundColor = isDark ? UIColor(red: 20.0 / 255.0, green: 26.0 / 255.0, blue: 43.0 / 255.0, alpha: 0.98) : UIColor(red: 244.0 / 255.0, green: 246.0 / 255.0, blue: 251.0 / 255.0, alpha: 0.98)
+            self.layer.cornerRadius = 12.0
+            self.isDark = isDark
+            return
+        }
+        self.backgroundColor = .clear
+        if self.effect == nil {
+            self.effect = UIBlurEffect(style: .light)
+            self.isDark = nil
+        }
         if self.isDark == isDark {
             return
         }
@@ -209,6 +221,7 @@ public final class LiquidLensView: UIView {
     private static let maxCarriedSpeed: CGFloat = 3000.0
 
     private var params: Params?
+    private var requestedParams: Params?
     private var appliedLensParams: LensParams?
 
     /// Whether the UIKit lens is lifted: after an unlift is requested it stays lifted for the rest of its hang time.
@@ -227,6 +240,7 @@ public final class LiquidLensView: UIView {
     private var lensMoveID: Int = 0
     /// The lens's recent immediate positions (the finger's), newest last.
     private var immediateLensPositions: [(time: Double, position: CGPoint)] = []
+    private var glassStyleObserver: NSObjectProtocol?
 
     public var selectionOrigin: CGPoint? {
         return self.params?.selectionOrigin
@@ -276,6 +290,13 @@ public final class LiquidLensView: UIView {
         self.uikitPunchoutSinkView = UIView()
 
         super.init(frame: CGRect())
+
+        self.glassStyleObserver = NotificationCenter.default.addObserver(forName: .interfaceGlassStyleUpdated, object: nil, queue: .main) { [weak self] _ in
+            guard let self, let params = self.requestedParams else {
+                return
+            }
+            self.update(size: params.size, cornerRadius: params.cornerRadius, selectionOrigin: params.selectionOrigin, selectionSize: params.selectionSize, inset: params.inset, liftedInset: params.liftedInset, isDark: params.isDark, isLifted: params.isLifted, isCollapsed: params.isCollapsed, transition: .immediate)
+        }
         
         if let backgroundContainer = self.backgroundContainer {
             self.addSubview(backgroundContainer)
@@ -311,6 +332,7 @@ public final class LiquidLensView: UIView {
                 genericBackgroundContainer.layer.zPosition = 1
             }
             lensView.layer.zPosition = 10.0
+            lensView.isHidden = !GlassBackgroundView.isLiquidGlassEnabled
             
             self.liftedContainerView.addSubview(self.restingBackgroundView)
             
@@ -405,6 +427,9 @@ public final class LiquidLensView: UIView {
     }
 
     deinit {
+        if let glassStyleObserver {
+            NotificationCenter.default.removeObserver(glassStyleObserver)
+        }
         self.unliftTimer?.invalidate()
     }
 
@@ -416,8 +441,13 @@ public final class LiquidLensView: UIView {
     }
 
     public func update(size: CGSize, cornerRadius: CGFloat? = nil, selectionOrigin: CGPoint, selectionSize: CGSize, inset: CGFloat, liftedInset: CGFloat = 4.0, isDark: Bool, isLifted: Bool, isCollapsed: Bool = false, transition: ComponentTransition) {
-        let params = Params(size: size, cornerRadius: cornerRadius, selectionOrigin: selectionOrigin, selectionSize: selectionSize, inset: inset, liftedInset: liftedInset, isDark: isDark, isLifted: isLifted, isCollapsed: isCollapsed)
+        let glassEnabled = GlassBackgroundView.isLiquidGlassEnabled
+        self.requestedParams = Params(size: size, cornerRadius: cornerRadius, selectionOrigin: selectionOrigin, selectionSize: selectionSize, inset: inset, liftedInset: liftedInset, isDark: isDark, isLifted: isLifted, isCollapsed: isCollapsed)
+        let params = Params(size: size, cornerRadius: cornerRadius, selectionOrigin: selectionOrigin, selectionSize: selectionSize, inset: inset, liftedInset: liftedInset, isDark: isDark, isLifted: glassEnabled && isLifted, isCollapsed: isCollapsed)
         if self.params == params {
+            self.lensView?.isHidden = !glassEnabled
+            self.restingBackgroundView.update(isDark: isDark, isLiquidGlassEnabled: glassEnabled)
+            self.updateRestingBackgroundAlpha(transition: transition)
             return
         }
         self.update(params: params, transition: transition)
@@ -736,6 +766,7 @@ public final class LiquidLensView: UIView {
         let transition: ComponentTransition = isFirstTime ? .immediate : transition
 
         self.params = params
+        self.lensView?.isHidden = !GlassBackgroundView.isLiquidGlassEnabled
 
         transition.setFrame(view: self.containerView, frame: CGRect(origin: CGPoint(), size: params.size))
 
@@ -796,7 +827,7 @@ public final class LiquidLensView: UIView {
         }
 
         transition.setFrame(view: self.restingBackgroundView, frame: CGRect(origin: CGPoint(), size: params.size))
-        self.restingBackgroundView.update(isDark: params.isDark)
+        self.restingBackgroundView.update(isDark: params.isDark, isLiquidGlassEnabled: GlassBackgroundView.isLiquidGlassEnabled)
         self.updateRestingBackgroundAlpha(transition: transition)
     }
 
@@ -806,7 +837,7 @@ public final class LiquidLensView: UIView {
         guard let params = self.params else {
             return
         }
-        let isLifted = self.lensView != nil ? self.isLensLifted : params.isLifted
+        let isLifted = GlassBackgroundView.isLiquidGlassEnabled && (self.lensView != nil ? self.isLensLifted : params.isLifted)
         transition.setAlpha(view: self.restingBackgroundView, alpha: (isLifted || params.isCollapsed) ? 0.0 : 1.0)
     }
 }
