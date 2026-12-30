@@ -10,7 +10,7 @@ concurrency:
 jobs:
   build:
     name: Zovgram (unsigned)
-    runs-on: macos-15-arm64
+    runs-on: macos-15-intel
     timeout-minutes: 350
 
     steps:
