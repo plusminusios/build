@@ -5649,7 +5649,7 @@ Sorry for the inconvenience.";
 "Channel.AdminLog.JoinedViaRequest" = "%1$@ вступил(а) по ссылке-приглашению %2$@, заявка принята %3$@";
 "Appearance.NightTheme" = "Ночной режим";
 "Appearance.BubbleMode" = "Сообщения блоками";
-"Appearance.LiquidGlass" = "Liquid Glass";
+"Appearance.LiquidGlass" = "Жидкое стекло";
 "Map.ETADays_0" = "%@ days";
 "Map.ETADays_1" = "%@ день";
 "Map.ETADays_2" = "%@ days";

@@ -246,3 +246,15 @@ jobs:
           path: build/*-unsigned.ipa
           archive: false
           retention-days: 14
+
+      - name: Report push notification signing status
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Push notifications"
+            echo "This workflow produces an unsigned IPA and removes its embedded provisioning profiles."
+            echo "It is suitable for local development installation, but iOS cannot register this artifact with APNs."
+            echo "Push delivery requires a valid Apple Developer App ID for ru.zovgram.Zovgram, an APNs-enabled provisioning profile, and a matching signing identity."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::This unsigned IPA cannot register with APNs. Push requires a matching Apple Developer App ID, APNs-enabled profile, and signing identity."
