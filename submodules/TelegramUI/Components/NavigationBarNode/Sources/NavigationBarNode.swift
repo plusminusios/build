@@ -73,6 +73,7 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
     public var exposesAdditionalContentToAccessibility: Bool = false
     public let customOverBackgroundContentView: UIView
     let edgeEffectViewImpl: EdgeEffectView
+    private let classicBackgroundView = UIView()
     private var backdropAlpha: CGFloat = 1.0
     private var edgeEffectExtension: CGFloat = 0.0
     private let glassContainer: GlassBackgroundContainerView
@@ -140,6 +141,10 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
         return self.row.view as? NavigationBarComponent.View
     }
 
+    public var usesClassicLayout: Bool {
+        return !GlassBackgroundView.isLiquidGlassEnabled
+    }
+
     public init(presentationData: NavigationBarPresentationData) {
         self.presentationData = presentationData
 
@@ -168,6 +173,7 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
 
         self.view.addSubview(self.contentView)
         self.contentView.addSubview(self.backdropHost)
+        self.backdropHost.addSubview(self.classicBackgroundView)
         self.backdropHost.addSubview(self.edgeEffectViewImpl)
         self.contentView.addSubview(self.glassContainer)
         self.glassContainer.contentView.addSubview(self.customOverBackgroundContentView)
@@ -187,6 +193,13 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
 
         self.backgroundColor = nil
         self.isOpaque = false
+
+        NotificationCenter.default.addObserver(self, selector: #selector(self.interfaceGlassStyleUpdated(_:)), name: .interfaceGlassStyleUpdated, object: nil)
+    }
+
+    @objc private func interfaceGlassStyleUpdated(_ notification: Notification) {
+        self.requestLayout()
+        self.requestContainerLayout?(.immediate)
     }
 
     // MARK: - Item
@@ -366,7 +379,7 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
     }
 
     private func sideColumnRegion(placement: NavigationBarSideColumnPlacement?) -> SideColumnRegion? {
-        guard let placement, !placement.layout.presentedInFormSheet else {
+        guard !self.usesClassicLayout, let placement, !placement.layout.presentedInFormSheet else {
             return nil
         }
         return SideColumnLayout.sideColumnRegion(layout: placement.layout, minY: (placement.layout.statusBarHeight ?? 0.0) + 8.0, reservedBelow: placement.reservedBelow)
@@ -419,7 +432,8 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
         transition.updateFrame(node: self.contentNodeHost, frame: contentFrame)
 
         let theme = self.presentationData.theme
-        let contentVerticalOrigin = layout.additionalTopHeight + 2.0
+        let isClassic = self.usesClassicLayout
+        let contentVerticalOrigin = layout.additionalTopHeight + (isClassic ? 0.0 : 2.0)
 
         let backgroundFrame = CGRect(origin: CGPoint(), size: CGSize(width: size.width, height: size.height + layout.additionalBackgroundHeight))
 
@@ -432,10 +446,13 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
         transition.updateFrame(view: self.titleHost, frame: glassContentBounds)
         transition.updateFrame(view: self.tricolorStripeView, frame: CGRect(x: 0.0, y: size.height, width: size.width, height: TricolorHeaderStripe.height))
 
-        if let edgeEffectColor = theme.edgeEffectColor, edgeEffectColor.alpha == 0.0 {
-            self.edgeEffectViewImpl.isHidden = true
-        } else {
-            self.edgeEffectViewImpl.isHidden = false
+        let backdropColor = theme.edgeEffectColor ?? .white
+        self.classicBackgroundView.isHidden = !isClassic || backdropColor.alpha == 0.0
+        self.edgeEffectViewImpl.isHidden = isClassic || backdropColor.alpha == 0.0
+        if isClassic {
+            self.classicBackgroundView.backgroundColor = backdropColor
+            transition.updateFrame(view: self.classicBackgroundView, frame: backgroundFrame)
+        } else if !self.edgeEffectViewImpl.isHidden {
 
             let edgeEffectHeight: CGFloat = size.height + layout.additionalBackgroundHeight + 24.0
             let edgeEffectFrame = CGRect(origin: CGPoint(x: 0.0, y: -20.0), size: CGSize(width: size.width, height: 20.0 + edgeEffectHeight))
@@ -444,7 +461,7 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
             self.edgeEffectViewImpl.update(content: theme.edgeEffectColor ?? .white, blur: true, rect: CGRect(origin: CGPoint(), size: edgeEffectFrame.size), edge: .top, edgeSize: min(64.0, edgeEffectHeight), transition: ComponentTransition(transition))
         }
 
-        let rowFrame = CGRect(x: 0.0, y: contentVerticalOrigin + floor((NavigationBarNode.nominalHeight - 44.0) * 0.5), width: size.width, height: 44.0)
+        let rowFrame = CGRect(x: 0.0, y: contentVerticalOrigin + (isClassic ? 0.0 : floor((NavigationBarNode.nominalHeight - 44.0) * 0.5)), width: size.width, height: 44.0)
         #if targetEnvironment(macCatalyst)
         let placesLeadingButtonsOnRight = true
         let windowControlsInset = catalystWindowControlsInset(in: self.view, rowTop: rowFrame.minY)
@@ -671,6 +688,7 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
         let alpha = max(0.0, min(1.0, alpha))
         self.backdropAlpha = alpha
         transition.updateAlpha(layer: self.edgeEffectViewImpl.layer, alpha: alpha)
+        transition.updateAlpha(layer: self.classicBackgroundView.layer, alpha: alpha)
     }
 
     public func updatePresentationData(_ presentationData: NavigationBarPresentationData, transition: ContainedViewLayoutTransition) {

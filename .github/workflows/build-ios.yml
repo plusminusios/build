@@ -254,10 +254,33 @@ jobs:
           rm -rf build/ipa
           unzip -q -o "${IPA_SRC}" -d build/ipa
           cp -R build/ipa/Payload/Zovgram.app build/Payload/Zovgram.app
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+
+          codesign = '/usr/bin/codesign'
+          root = Path('build/Payload/Zovgram.app')
+          macho_magic = {
+              b'\xfe\xed\xfa\xce', b'\xce\xfa\xed\xfe',
+              b'\xfe\xed\xfa\xcf', b'\xcf\xfa\xed\xfe',
+              b'\xca\xfe\xba\xbe', b'\xbe\xba\xfe\xca',
+              b'\xca\xfe\xba\xbf', b'\xbf\xba\xfe\xca',
+          }
+          for path in sorted(root.rglob('*')):
+              if path.is_symlink() or not path.is_file():
+                  continue
+              with path.open('rb') as binary:
+                  if binary.read(4) not in macho_magic:
+                      continue
+              if subprocess.run([codesign, '-d', str(path)], capture_output=True).returncode == 0:
+                  subprocess.run([codesign, '--remove-signature', str(path)], check=True)
+                  if subprocess.run([codesign, '-d', str(path)], capture_output=True).returncode == 0:
+                      raise RuntimeError(f'Signature remains in {path}')
+                  print(f'Removed signature: {path.relative_to(root)}')
+          PY
           find build/Payload/Zovgram.app -type d -name '_CodeSignature' -prune -exec rm -rf {} +
           find build/Payload/Zovgram.app -type d -name 'SC_Info' -prune -exec rm -rf {} +
           find build/Payload/Zovgram.app -name 'embedded.mobileprovision' -delete
-          find build/Payload/Zovgram.app -name '*.dylib' -print0 | xargs -0 -I{} /usr/bin/codesign --remove-signature {} 2>/dev/null || true
           cd build
           rm -f Zovgram-unsigned.ipa
           zip -qry Zovgram-unsigned.ipa Payload

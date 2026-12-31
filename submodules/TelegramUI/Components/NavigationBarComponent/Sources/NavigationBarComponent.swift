@@ -60,6 +60,7 @@ public final class NavigationBarComponent: Component {
     /// replaces the row, and the row's buttons go with it).
     public let hidesSideColumnButtons: Bool
     public let openSideColumnOverflow: ((UIView, [OverflowItem]) -> Void)?
+    private let liquidGlassEnabled: Bool
 
     public init(
         theme: NavigationBarTheme,
@@ -89,6 +90,7 @@ public final class NavigationBarComponent: Component {
         self.sideColumnLength = sideColumnLength
         self.hidesSideColumnButtons = hidesSideColumnButtons
         self.openSideColumnOverflow = openSideColumnOverflow
+        self.liquidGlassEnabled = GlassBackgroundView.isLiquidGlassEnabled
     }
 
     public static func ==(lhs: NavigationBarComponent, rhs: NavigationBarComponent) -> Bool {
@@ -122,7 +124,7 @@ public final class NavigationBarComponent: Component {
         if lhs.sideColumnLength != rhs.sideColumnLength {
             return false
         }
-        if lhs.hidesSideColumnButtons != rhs.hidesSideColumnButtons {
+        if lhs.hidesSideColumnButtons != rhs.hidesSideColumnButtons || lhs.liquidGlassEnabled != rhs.liquidGlassEnabled {
             return false
         }
         return true
@@ -130,6 +132,7 @@ public final class NavigationBarComponent: Component {
 
     public final class View: UIView, InteractiveTransitionGestureRecognizerTapTarget {
         private var component: NavigationBarComponent?
+        private weak var state: EmptyComponentState?
 
         public var interactiveTransitionMinimumMovement: CGFloat {
             return navigationBarTapMovement
@@ -542,6 +545,11 @@ public final class NavigationBarComponent: Component {
             super.init(frame: frame)
 
             self.addSubview(self.underButtonsView)
+            NotificationCenter.default.addObserver(self, selector: #selector(self.interfaceGlassStyleUpdated(_:)), name: .interfaceGlassStyleUpdated, object: nil)
+        }
+
+        @objc private func interfaceGlassStyleUpdated(_ notification: Notification) {
+            self.state?.updated(transition: .immediate, isLocal: true)
         }
 
         required public init?(coder: NSCoder) {
@@ -612,6 +620,8 @@ public final class NavigationBarComponent: Component {
         func update(component: NavigationBarComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             let previousComponent = self.component
             self.component = component
+            self.state = state
+            let liquidGlassEnabled = GlassBackgroundView.isLiquidGlassEnabled
 
             // Content centered on the bar (the titles) is laid out in the band between the two insets, so it
             // stays centered in the visible area when the sides differ (iPhone Duo reserves one side for its
@@ -635,7 +645,7 @@ public final class NavigationBarComponent: Component {
             var inPlaceRight = Set<Int>()
             // Whether a right pill comes or goes in place, merging with its neighbour.
             var inPlaceRightPillCountChanges = false
-            if let previousPrimary = previousComponent?.primaryContent, let primary = component.primaryContent, component.secondaryContent == nil, previousComponent?.secondaryContent == nil, component.sideColumnLength == nil, previousComponent?.sideColumnLength == nil, !self.plattersDetached {
+            if liquidGlassEnabled, let previousPrimary = previousComponent?.primaryContent, let primary = component.primaryContent, component.secondaryContent == nil, previousComponent?.secondaryContent == nil, component.sideColumnLength == nil, previousComponent?.sideColumnLength == nil, !self.plattersDetached {
                 if !transition.animation.isImmediate {
                     inPlaceLeft = previousPrimary.back != primary.back || navigationBarCapsuleItemsDiffer(previousPrimary.leftButton.map { [$0] } ?? [], primary.leftButton.map { [$0] } ?? [])
                     // UIKit's sections change apart, compared by index from the edge.
@@ -865,7 +875,7 @@ public final class NavigationBarComponent: Component {
                     self.retargetInPlace(inPlace, frame: leftButtonsContainerFrame, tintColor: leftCapsuleTintColor, isDark: component.theme.overallDarkAppearance, transition: transition)
                 } else {
                     leftButtonsBackgroundContainerTransition.setFrame(view: leftButtonsBackgroundContainer, frame: leftButtonsContainerFrame)
-                    leftButtonsBackgroundContainer.update(size: leftButtonsContainerFrame.size, cornerRadius: leftButtonsContainerFrame.height * 0.5, isDark: component.theme.overallDarkAppearance, tintColor: leftCapsuleTintColor, isInteractive: true, transition: leftButtonsBackgroundContainerTransition)
+                    leftButtonsBackgroundContainer.update(size: leftButtonsContainerFrame.size, cornerRadius: leftButtonsContainerFrame.height * 0.5, isDark: component.theme.overallDarkAppearance, tintColor: leftCapsuleTintColor, isInteractive: true, isVisible: liquidGlassEnabled, transition: leftButtonsBackgroundContainerTransition)
                     leftButtonsBackgroundContainerTransition.setFrame(view: self.leftButtonsContainer, frame: CGRect(origin: CGPoint(), size: leftButtonsContainerFrame.size))
                 }
                 // A menu from any of its buttons morphs the whole capsule, as UIKit's does with a section of several items.
@@ -998,7 +1008,7 @@ public final class NavigationBarComponent: Component {
                     self.retargetInPlace(inPlace, frame: frame, tintColor: tintColor, isDark: isDark, transition: transition)
                 } else {
                     backgroundTransition.setFrame(view: background, frame: frame)
-                    background.update(size: frame.size, cornerRadius: pillCornerRadius, isDark: isDark, tintColor: tintColor, isInteractive: true, transition: transition)
+                    background.update(size: frame.size, cornerRadius: pillCornerRadius, isDark: isDark, tintColor: tintColor, isInteractive: true, isVisible: liquidGlassEnabled, transition: transition)
                     backgroundTransition.setFrame(view: pill.itemsContainer, frame: CGRect(origin: CGPoint(), size: frame.size))
                 }
                 // A menu from any of its buttons morphs the whole pill, its other buttons with it, and closes back into it:

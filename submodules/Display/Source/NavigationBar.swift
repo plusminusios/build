@@ -199,6 +199,7 @@ public protocol NavigationBar: ASDisplayNode, NavigationBarTransitionSource {
     
     /// Whether the bar's backdrop (its edge effect) is fully shown.
     var isBackdropVisible: Bool { get }
+    var usesClassicLayout: Bool { get }
     /// Fades the bar's backdrop, for a screen whose content shows through the bar until it scrolls under it.
     func setBackdropAlpha(_ alpha: CGFloat, transition: ContainedViewLayoutTransition)
     func updatePresentationData(_ presentationData: NavigationBarPresentationData, transition: ContainedViewLayoutTransition)
@@ -232,6 +233,10 @@ public protocol NavigationBar: ASDisplayNode, NavigationBarTransitionSource {
     func updateEdgeEffectExtension(value: CGFloat, transition: ContainedViewLayoutTransition)
     
     func navigationButtonContextContainer(sourceView: UIView) -> ContextExtractableContainer?
+}
+
+public extension NavigationBar {
+    var usesClassicLayout: Bool { return false }
 }
 
 public var defaultNavigationBarImpl: ((NavigationBarPresentationData) -> NavigationBar)?

@@ -7,6 +7,7 @@ import ComponentFlow
 import ComponentDisplayAdapters
 import TabBarComponent
 import TabBarLayout
+import GlassBackgroundComponent
 import GlassControls
 
 final class TabBarControllerNode: ASDisplayNode {
@@ -17,6 +18,7 @@ final class TabBarControllerNode: ASDisplayNode {
         let currentControllerSearchState: ViewController.TabBarSearchState?
         /// The side placement depends on it, and with it the bottom inset the tab gets.
         let itemCount: Int
+        let liquidGlassEnabled: Bool
         
         init(
             layout: ContainerViewLayout,
@@ -30,6 +32,7 @@ final class TabBarControllerNode: ASDisplayNode {
             self.isTabBarHidden = isTabBarHidden
             self.currentControllerSearchState = currentControllerSearchState
             self.itemCount = itemCount
+            self.liquidGlassEnabled = GlassBackgroundView.isLiquidGlassEnabled
         }
     }
     
@@ -206,7 +209,7 @@ final class TabBarControllerNode: ASDisplayNode {
     /// Where the bar goes in `layout` when it is vertical, nil for the horizontal bar. Every path that lays
     /// out a tab asks this, so they agree on whether the bar's inset applies.
     func sidePlacement(for layout: ContainerViewLayout) -> TabBarSidePlacement? {
-        return tabBarSidePlacement(layout: layout, itemCount: self.tabBarItems.count)
+        return GlassBackgroundView.isLiquidGlassEnabled ? tabBarSidePlacement(layout: layout, itemCount: self.tabBarItems.count) : nil
     }
     
     /// The bottom inset the current tab gets, or nil to leave the tab's own.
@@ -230,23 +233,31 @@ final class TabBarControllerNode: ASDisplayNode {
     }
     
     private func updateImpl(params: Params, transition: ContainedViewLayoutTransition) -> CGFloat? {
+        let isClassic = !params.liquidGlassEnabled
         var panelsBottomInset: CGFloat = params.layout.insets(options: []).bottom
         if params.layout.metrics.widthClass == .regular, let inputHeight = params.layout.inputHeight, inputHeight != 0.0 {
-            panelsBottomInset = inputHeight + 8.0
+            panelsBottomInset = inputHeight + (isClassic ? 0.0 : 8.0)
         }
-        panelsBottomInset = tabBarFloatingBottomInset(bottomInset: panelsBottomInset)
+        if !isClassic {
+            panelsBottomInset = tabBarFloatingBottomInset(bottomInset: panelsBottomInset)
+        }
 
         let sidePlacement = self.sidePlacement(for: params.layout)
-        let isCompact = tabBarIsCompact(layout: params.layout, sidePlacement: sidePlacement)
+        let isCompact: Bool
+        if isClassic {
+            isCompact = params.layout.metrics.orientation?.isLandscape == true && params.layout.metrics.heightClass == .compact
+        } else {
+            isCompact = tabBarIsCompact(layout: params.layout, sidePlacement: sidePlacement)
+        }
         // Where iOS 27 would switch its tab bar to the wide variant (a vertically compact phone, the bar at least
         // 568pt wide), the bar keeps its own horizontal layout; elsewhere a horizontal bar takes iOS 27's portrait one.
         let isWide = params.layout.size.width > params.layout.size.height && params.layout.size.width >= 568.0
-        let isSystemLayout = sidePlacement == nil && !isCompact && !isWide
+        let isSystemLayout = !isClassic && sidePlacement == nil && !isCompact && !isWide
 
         var keyboardBottomInset: CGFloat = 0.0
         if let currentController = self.currentController {
             if let tabBarSearchState = currentController.tabBarSearchState, tabBarSearchState.isActive, let inputHeight = params.layout.inputHeight, inputHeight != 0.0 {
-                keyboardBottomInset = inputHeight + 8.0
+                keyboardBottomInset = inputHeight + (isClassic ? 0.0 : 8.0)
             }
         }
 
@@ -257,7 +268,10 @@ final class TabBarControllerNode: ASDisplayNode {
 
         let tabBarBottomInset: CGFloat
         let tabBarSideInset: CGFloat
-        if isSystemLayout {
+        if isClassic {
+            tabBarBottomInset = max(panelsBottomInset, keyboardBottomInset)
+            tabBarSideInset = 0.0
+        } else if isSystemLayout {
             // iOS 27 floats the bar at least 21pt above the bottom edge and from the sides (`minimumPlatterInsets`),
             // and higher by as much as the safe area reaches past the home affordance's 21pt allowance in a 34pt
             // portrait inset.
@@ -268,7 +282,8 @@ final class TabBarControllerNode: ASDisplayNode {
             tabBarSideInset = sideInset
         }
 
-        let previousAppliedPlacement = self.tabBarView.view == nil ? nil : self.appliedPlacement
+        let changedGlassStyle = self.layoutResult?.params.liquidGlassEnabled != params.liquidGlassEnabled
+        let previousAppliedPlacement = self.tabBarView.view == nil || changedGlassStyle ? nil : self.appliedPlacement
         let appliedPlacement = TabBarAppliedPlacement(placement: sidePlacement, containerSize: params.layout.size, isHidden: self.tabBarHidden)
         self.appliedPlacement = appliedPlacement
         // Folding or unfolding switches the axis without animation. A rotation that moves the vertical bar
@@ -357,10 +372,11 @@ final class TabBarControllerNode: ASDisplayNode {
                     )
                 },
                 selectedId: selectedId,
-                outerInsets: UIEdgeInsets(top: 0.0, left: tabBarSideInset, bottom: tabBarBottomInset, right: tabBarSideInset),
+                outerInsets: UIEdgeInsets(top: 0.0, left: isClassic ? params.layout.safeInsets.left : tabBarSideInset, bottom: tabBarBottomInset, right: isClassic ? params.layout.safeInsets.right : tabBarSideInset),
                 axis: sidePlacement == nil ? .horizontal : .vertical,
                 isCompact: isCompact,
-                usesSystemLayout: !isWide
+                usesSystemLayout: !isWide,
+                usesClassicLayout: isClassic
             )),
             environment: {},
             containerSize: sidePlacement?.frame.size ?? CGSize(width: params.layout.size.width - tabBarSideInset * 2.0, height: 100.0)

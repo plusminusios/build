@@ -60,7 +60,7 @@ public class EdgeEffectView: UIView {
         return self.contentView.layer
     }
     
-    public func update(content: UIColor?, blur: Bool = false, blurRadius: CGFloat = 1.0, alpha: CGFloat = 0.75, contentGradient: [GradientStop]? = nil, rect: CGRect, edge: Edge, edgeSize: CGFloat, transition: ComponentTransition) {
+    public func update(content: UIColor?, blur: Bool = false, blurRadius: CGFloat = 1.0, alpha: CGFloat = 0.75, contentGradient: [GradientStop]? = nil, rect: CGRect, edge: Edge, edgeSize: CGFloat, flat: Bool = false, transition: ComponentTransition) {
         #if DEBUG && false
         let content: UIColor = .blue
         //let blur: Bool = !"".isEmpty
@@ -112,7 +112,7 @@ public class EdgeEffectView: UIView {
         }
         transition.setFrame(view: self.contentMaskGradientView, frame: gradientFrame)
         transition.setFrame(view: self.contentMaskFillView, frame: fillFrame)
-        self.contentMaskFillView.isHidden = edgeSize <= 0.0 || contentGradient != nil
+        self.contentMaskFillView.isHidden = !flat && (edgeSize <= 0.0 || contentGradient != nil)
 
         if blur {
             // Clamp to the effect's own bounds: the `max(edgeSize, ...)` floor below would

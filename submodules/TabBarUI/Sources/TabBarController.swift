@@ -4,6 +4,7 @@ import AsyncDisplayKit
 import SwiftSignalKit
 import Display
 import TelegramPresentationData
+import GlassBackgroundComponent
 
 public final class TabBarItemInfo: NSObject {
     public let previewing: Bool
@@ -213,6 +214,8 @@ open class TabBarControllerImpl: ViewController, TabBarController {
         self.strings = strings
         
         super.init(navigationBarPresentationData: nil)
+
+        NotificationCenter.default.addObserver(self, selector: #selector(self.interfaceGlassStyleUpdated(_:)), name: .interfaceGlassStyleUpdated, object: nil)
         
         self.scrollToTop = { [weak self] in
             guard let strongSelf = self else {
@@ -229,7 +232,13 @@ open class TabBarControllerImpl: ViewController, TabBarController {
     }
     
     deinit {
+        NotificationCenter.default.removeObserver(self)
         self.pendingControllerDisposable.dispose()
+    }
+
+    @objc private func interfaceGlassStyleUpdated(_ notification: Notification) {
+        self.finishTabSwipeImmediately()
+        self.requestLayout(transition: .immediate)
     }
     
     public func updateTheme(theme: PresentationTheme) {

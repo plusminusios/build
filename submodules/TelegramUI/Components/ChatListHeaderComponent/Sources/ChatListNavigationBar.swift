@@ -90,6 +90,7 @@ public final class ChatListNavigationBar: Component {
     /// iPhone Duo: where the header's side column goes, in this bar's coordinates (the bar sits at its
     /// host's origin); nil keeps every button in the row.
     public let sideColumn: SideColumnRegion?
+    private let liquidGlassEnabled: Bool
     public let openSideColumnOverflow: ((UIView, [NavigationBarComponent.OverflowItem]) -> Void)?
     
     public init(
@@ -153,6 +154,7 @@ public final class ChatListNavigationBar: Component {
         self.openStatusSetup = openStatusSetup
         self.allowAutomaticOrder = allowAutomaticOrder
         self.sideColumn = sideColumn
+        self.liquidGlassEnabled = GlassBackgroundView.isLiquidGlassEnabled
         self.openSideColumnOverflow = openSideColumnOverflow
     }
 
@@ -232,7 +234,7 @@ public final class ChatListNavigationBar: Component {
         if lhs.hasOwnGlassContainer != rhs.hasOwnGlassContainer {
             return false
         }
-        if lhs.sideColumn != rhs.sideColumn {
+        if lhs.sideColumn != rhs.sideColumn || lhs.liquidGlassEnabled != rhs.liquidGlassEnabled {
             return false
         }
         return true
@@ -266,6 +268,7 @@ public final class ChatListNavigationBar: Component {
         
         private var component: ChatListNavigationBar?
         private weak var state: EmptyComponentState?
+        private var usesClassicLayout: Bool?
         private var scrollTheme: PresentationTheme?
         private var scrollStrings: PresentationStrings?
         private var scrollSearch: Search?
@@ -350,6 +353,11 @@ public final class ChatListNavigationBar: Component {
             self.glassHold.changed = { [weak self] in
                 self?.applyGlassVisibility()
             }
+            NotificationCenter.default.addObserver(self, selector: #selector(self.interfaceGlassStyleUpdated(_:)), name: .interfaceGlassStyleUpdated, object: nil)
+        }
+
+        @objc private func interfaceGlassStyleUpdated(_ notification: Notification) {
+            self.state?.updated(transition: .immediate)
         }
         
         required init?(coder: NSCoder) {
@@ -407,13 +415,14 @@ public final class ChatListNavigationBar: Component {
         /// iPhone Duo: hosts the header's side column at the region in a glass container of its own (the
         /// row's container is only the row's size). It fades during search and does not follow the row up.
         private func updateSideColumn(component: ChatListNavigationBar, transition: ComponentTransition) {
-            self.sideColumnIsVisible = component.sideColumn != nil && component.activeSearch == nil
-            let change = sideColumnPlacementChange(from: self.appliedSideColumn, to: component.sideColumn)
-            self.appliedSideColumn = component.sideColumn
+            let sideColumn = GlassBackgroundView.isLiquidGlassEnabled ? component.sideColumn : nil
+            self.sideColumnIsVisible = sideColumn != nil && component.activeSearch == nil
+            let change = sideColumnPlacementChange(from: self.appliedSideColumn, to: sideColumn)
+            self.appliedSideColumn = sideColumn
             guard let sideColumnView = (self.headerContent.view as? ChatListHeaderComponent.View)?.sideColumnView else {
                 return
             }
-            if component.sideColumn == nil && self.sideColumnContainer == nil {
+            if sideColumn == nil && self.sideColumnContainer == nil {
                 return
             }
             let container: GlassBackgroundContainerView
@@ -428,7 +437,7 @@ public final class ChatListNavigationBar: Component {
             if sideColumnView.superview !== container.contentView {
                 container.contentView.addSubview(sideColumnView)
             }
-            if let region = component.sideColumn {
+            if let region = sideColumn {
                 var frameTransition = transition
                 switch change {
                 case .appear:
@@ -483,6 +492,7 @@ public final class ChatListNavigationBar: Component {
             guard let component = self.component, let currentLayout = self.currentLayout else {
                 return
             }
+            let isClassic = !GlassBackgroundView.isLiquidGlassEnabled
 
             let searchPresentationUpdated = component.theme !== self.scrollTheme
                 || component.strings !== self.scrollStrings
@@ -671,10 +681,10 @@ public final class ChatListNavigationBar: Component {
                 }
             } else if component.activeSearch != nil {
             }
-            edgeEffectHeight = max(0.0, edgeEffectHeight)
+            edgeEffectHeight = isClassic ? visibleSize.height : max(0.0, edgeEffectHeight)
             let edgeEffectFrame = CGRect(origin: CGPoint(x: 0.0, y: 0.0), size: CGSize(width: currentLayout.size.width, height: edgeEffectHeight))
             transition.setFrame(view: self.edgeEffectView, frame: edgeEffectFrame)
-            self.edgeEffectView.update(content: nil, blur: true, alpha: ChatListNavigationBar.View.edgeEffectTintAlpha, rect: edgeEffectFrame, edge: .top, edgeSize: min(ChatListNavigationBar.View.edgeEffectEdgeLength, edgeEffectHeight), transition: transition)
+            self.edgeEffectView.update(content: nil, blur: !isClassic, alpha: isClassic ? 1.0 : ChatListNavigationBar.View.edgeEffectTintAlpha, rect: edgeEffectFrame, edge: .top, edgeSize: isClassic ? 0.0 : min(ChatListNavigationBar.View.edgeEffectEdgeLength, edgeEffectHeight), flat: isClassic, transition: transition)
             
             let headerTransition = transition
             
@@ -735,7 +745,7 @@ public final class ChatListNavigationBar: Component {
                     }
                     component.context.sharedContext.appLockContext.lock()
                 },
-                sideColumnLength: component.sideColumn?.frame.height,
+                sideColumnLength: isClassic ? nil : component.sideColumn?.frame.height,
                 openSideColumnOverflow: component.openSideColumnOverflow
             )
             
@@ -764,7 +774,7 @@ public final class ChatListNavigationBar: Component {
             } else {
                 // Also without a status bar (iPhone landscape), matching the regular navigation bar's
                 // 10pt button inset there.
-                headerContentY = component.statusBarHeight + 10.0
+                headerContentY = component.statusBarHeight + (isClassic ? 0.0 : 10.0)
             }
             let headerContentFrame = CGRect(origin: CGPoint(x: 0.0, y: headerContentY), size: headerContentSize)
             if let headerContentView = self.headerContent.view {
@@ -1061,8 +1071,10 @@ public final class ChatListNavigationBar: Component {
             self.component = component
             self.state = state
             
-            var contentHeight = component.statusBarHeight
-            contentHeight += 3.0
+            let isClassic = !GlassBackgroundView.isLiquidGlassEnabled
+            let glassStyleUpdated = self.usesClassicLayout != isClassic
+            self.usesClassicLayout = isClassic
+            var contentHeight = component.statusBarHeight + (isClassic ? 0.0 : 3.0)
             if let activeSearch = component.activeSearch {
                 if !activeSearch.isExternal {
                     contentHeight += navigationBarSearchContentHeight
@@ -1072,7 +1084,9 @@ public final class ChatListNavigationBar: Component {
                 }
             } else {
                 contentHeight += 44.0
-                contentHeight += 9.0
+                if !isClassic {
+                    contentHeight += 9.0
+                }
                 
                 if component.search != nil {
                     contentHeight += navigationBarSearchContentHeight + 2.0
@@ -1151,7 +1165,7 @@ public final class ChatListNavigationBar: Component {
             self.hasDeferredScrollOffset = true
             self.liftedScrollGate.noteLayout()
             
-            if uploadProgressUpdated || storySubscriptionsUpdated {
+            if uploadProgressUpdated || storySubscriptionsUpdated || glassStyleUpdated {
                 if let rawScrollOffset = self.rawScrollOffset {
                     self.applyScroll(offset: rawScrollOffset, allowAvatarsExpansion: self.currentAllowAvatarsExpansion, forceUpdate: true, transition: transition)
                 }

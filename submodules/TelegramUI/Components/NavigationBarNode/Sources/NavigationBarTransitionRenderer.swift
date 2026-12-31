@@ -10,7 +10,7 @@ import NavigationBarComponent
 /// The renderer of a navigation transition between two bars built on `NavigationBarComponent`; nil for any other pair,
 /// which then slides with its screens.
 public func makeNavigationBarTransitionRenderer(bottom: NavigationBarTransitionSource, top: NavigationBarTransitionSource) -> NavigationBarTransitionRenderer? {
-    guard let bottom = bottom as? NavigationBarComponentTransitionSource, let top = top as? NavigationBarComponentTransitionSource, bottom.componentTransitionState != nil, top.componentTransitionState != nil else {
+    guard GlassBackgroundView.isLiquidGlassEnabled, let bottom = bottom as? NavigationBarComponentTransitionSource, let top = top as? NavigationBarComponentTransitionSource, bottom.componentTransitionState != nil, top.componentTransitionState != nil else {
         return nil
     }
     return NavigationBarTransitionRendererImpl(bottom: bottom, top: top)
