@@ -1041,7 +1041,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             self.window?.rootViewController?.dismiss(animated: true, completion: nil)
         }, getAvailableAlternateIcons: {
             if #available(iOS 10.3, *) {
-                var icons = [
+                return [
                     PresentationAppIcon(name: "ZVOriginal", imageName: "ZVOriginalIcon", isDefault: true),
                     PresentationAppIcon(name: "ZVBlue", imageName: "ZVBlueIcon"),
                     PresentationAppIcon(name: "ZVRed", imageName: "ZVRedIcon"),
@@ -1049,8 +1049,6 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
                     PresentationAppIcon(name: "ZVEmerald", imageName: "ZVEmeraldIcon"),
                     PresentationAppIcon(name: "ZVPurple", imageName: "ZVPurpleIcon")
                 ]
-                
-                return icons
             } else {
                 return []
             }
