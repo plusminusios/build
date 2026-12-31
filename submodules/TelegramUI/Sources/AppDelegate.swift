@@ -13,6 +13,7 @@ import TelegramCallsUI
 import TelegramVoip
 import BuildConfig
 import BuildConfigExtra
+import MtProtoKit
 import DeviceCheck
 import AccountContext
 import ChatInputDictation
@@ -64,6 +65,16 @@ import AlertComponent
 #endif
 
 private let handleVoipNotifications = false
+
+private func configuredZovgramProxy(buildConfig: BuildConfig) -> ProxyServerSettings? {
+    let host = buildConfig.proxyHost.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !host.isEmpty,
+          (1 ... 65535).contains(buildConfig.proxyPort),
+          let secret = MTProxySecret.parse(buildConfig.proxySecret) else {
+        return nil
+    }
+    return ProxyServerSettings(host: host, port: buildConfig.proxyPort, connection: .mtp(secret: secret.serialize()))
+}
 
 private func isTonTransferUrl(_ url: URL) -> Bool {
     return url.scheme?.lowercased() == "ton" && url.host?.lowercased() == "transfer"
@@ -1031,22 +1042,13 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         }, getAvailableAlternateIcons: {
             if #available(iOS 10.3, *) {
                 var icons = [
-                    PresentationAppIcon(name: "BlueIcon", imageName: "BlueIcon", isDefault: buildConfig.isAppStoreBuild),
-                    PresentationAppIcon(name: "New2", imageName: "New2"),
-                    PresentationAppIcon(name: "New1", imageName: "New1"),
-                    PresentationAppIcon(name: "BlackIcon", imageName: "BlackIcon"),
-                    PresentationAppIcon(name: "BlueClassicIcon", imageName: "BlueClassicIcon"),
-                    PresentationAppIcon(name: "BlackClassicIcon", imageName: "BlackClassicIcon"),
-                    PresentationAppIcon(name: "BlueFilledIcon", imageName: "BlueFilledIcon"),
-                    PresentationAppIcon(name: "BlackFilledIcon", imageName: "BlackFilledIcon")
+                    PresentationAppIcon(name: "ZVOriginal", imageName: "ZVOriginalIcon", isDefault: true),
+                    PresentationAppIcon(name: "ZVBlue", imageName: "ZVBlueIcon"),
+                    PresentationAppIcon(name: "ZVRed", imageName: "ZVRedIcon"),
+                    PresentationAppIcon(name: "ZVGold", imageName: "ZVGoldIcon"),
+                    PresentationAppIcon(name: "ZVEmerald", imageName: "ZVEmeraldIcon"),
+                    PresentationAppIcon(name: "ZVPurple", imageName: "ZVPurpleIcon")
                 ]
-                if buildConfig.isInternalBuild {
-                    icons.append(PresentationAppIcon(name: "WhiteFilledIcon", imageName: "WhiteFilledIcon"))
-                }
-                
-                icons.append(PresentationAppIcon(name: "Premium", imageName: "Premium", isPremium: true))
-                icons.append(PresentationAppIcon(name: "PremiumTurbo", imageName: "PremiumTurbo", isPremium: true))
-                icons.append(PresentationAppIcon(name: "PremiumBlack", imageName: "PremiumBlack", isPremium: true))
                 
                 return icons
             } else {
@@ -1095,6 +1097,16 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             try resetWalletLocalSecrets()
         })
         self.accountManager = accountManager
+
+        let proxyConfigurationReady = accountManager.transaction { transaction -> Void in
+            guard transaction.getSharedData(SharedDataKeys.proxySettings) == nil,
+                  let proxy = configuredZovgramProxy(buildConfig: buildConfig) else {
+                return
+            }
+            _ = updateProxySettingsInteractively(transaction: transaction) { _ in
+                return ProxySettings(enabled: true, servers: [proxy], activeServer: proxy, useForCalls: false)
+            }
+        }
 
         telegramUIDeclareEncodables()
         initializeAccountManagement()
@@ -1154,7 +1166,10 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             }
         }
         
-        let sharedContextSignal = currentPresentationDataAndSettings(accountManager: accountManager, systemUserInterfaceStyle: systemUserInterfaceStyle)
+        let sharedContextSignal = proxyConfigurationReady
+        |> mapToSignal { _ in
+            return currentPresentationDataAndSettings(accountManager: accountManager, systemUserInterfaceStyle: systemUserInterfaceStyle)
+        }
         |> map { initialPresentationDataAndSettings -> (AccountManager, InitialPresentationDataAndSettings) in
             return (accountManager, initialPresentationDataAndSettings)
         }

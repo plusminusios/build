@@ -387,6 +387,18 @@ class ThemeSettingsAppIconItemNode: ListViewItemNode, ItemListItemNode {
                             var name = "Icon"
                             var bordered = true
                             switch icon.name {
+                                case "ZVOriginal":
+                                    name = "ZV Original"
+                                case "ZVBlue":
+                                    name = "ZV Blue"
+                                case "ZVRed":
+                                    name = "ZV Red"
+                                case "ZVGold":
+                                    name = "ZV Gold"
+                                case "ZVEmerald":
+                                    name = "ZV Emerald"
+                                case "ZVPurple":
+                                    name = "ZV Purple"
                                 case "BlueIcon":
                                     name = item.strings.Appearance_AppIconDefault
                                 case "BlackIcon":

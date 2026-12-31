@@ -187,42 +187,32 @@ private enum ThemePickerControllerEntry: ItemListNodeEntry {
                     colorItems.append(.theme(theme))
                 }
             
-                var defaultColor: PresentationThemeAccentColor? = PresentationThemeAccentColor(baseColor: .blue)
-                var colors = PresentationThemeBaseColor.allCases
-                colors = colors.filter { $0 != .custom && $0 != .preset && $0 != .theme }
+                let defaultColor = ZovgramThemePalette.defaultAccent(for: generalThemeReference)
                 if case let .builtin(name) = generalThemeReference {
                     if name == .dayClassic {
-                        colorItems.append(.default)
-                        defaultColor = nil
-            
                         for preset in dayClassicColorPresets {
                             colorItems.append(.preset(preset))
                         }
                     } else if name == .day {
-                        colorItems.append(.color(.blue))
-                        colors = colors.filter { $0 != .blue }
-            
                         for preset in dayColorPresets {
                             colorItems.append(.preset(preset))
                         }
                     } else if name == .night {
-                        colorItems.append(.color(.blue))
-                        colors = colors.filter { $0 != .blue }
-            
                         for preset in nightColorPresets {
                             colorItems.append(.preset(preset))
                         }
-                    }
-                    if name != .day {
-                        colors = colors.filter { $0 != .black }
-                    }
-                    if name == .night {
-                        colors = colors.filter { $0 != .gray }
-                    } else {
-                        colors = colors.filter { $0 != .white }
+                    } else if name == .nightAccent {
+                        for preset in nightAccentColorPresets {
+                            colorItems.append(.preset(preset))
+                        }
                     }
                 }
-                var currentColor = color ?? defaultColor.flatMap { .accentColor($0) }
+                var currentColor = color.map { selectedColor -> ThemeSettingsColorOption in
+                    if case let .accentColor(accentColor) = selectedColor {
+                        return .accentColor(ZovgramThemePalette.effectiveAccent(accentColor, for: generalThemeReference) ?? accentColor)
+                    }
+                    return selectedColor
+                } ?? defaultColor.flatMap { .accentColor($0) }
                 if let color = currentColor, case let .accentColor(accentColor) = color, accentColor.baseColor == .theme {
                     var themeExists = false
                     if let _ = themes.first(where: { $0.index == accentColor.themeIndex }) {
@@ -232,22 +222,6 @@ private enum ThemePickerControllerEntry: ItemListNodeEntry {
                         currentColor = defaultColor.flatMap { .accentColor($0) }
                     }
                 }
-                colorItems.append(contentsOf: colors.map { .color($0) })
-                if let index = colorItems.firstIndex(where: { item in
-                    if case .default = item {
-                        return true
-                    } else {
-                        return false
-                    }
-                }) {
-                    if index > 0 {
-                        let item = colorItems[index]
-                        colorItems.remove(at: index)
-                        colorItems.insert(item, at: 1)
-                    }
-                }
-            
-                
                 let baseTheme: TelegramBaseTheme?
                 if case let .builtin(theme) = generalThemeReference {
                     baseTheme = theme.baseTheme
@@ -401,7 +375,7 @@ public func themePickerController(context: AccountContext, focusOnItemTag: Theme
         if nightMode, case .builtin(.dayClassic) = themeReference {
             themeReference = .builtin(.night)
         }
-        let themeSpecificColor = themeSpecificAccentColors[themeReference.index]
+        let themeSpecificColor = ZovgramThemePalette.effectiveAccent(themeSpecificAccentColors[themeReference.index], for: themeReference)
         var accentColor = themeSpecificColor?.accentColor.flatMap { UIColor(rgb: $0) }
         if accentColor == nil, case .builtin(.night) = themeReference {
             accentColor = themeSpecificColor?.colorFor(baseTheme: .night)
@@ -644,11 +618,7 @@ public func themePickerController(context: AccountContext, focusOnItemTag: Theme
                                     
                                     if isCurrent, let currentThemeIndex = themes.firstIndex(where: { $0.id == theme.theme.id }) {
                                         if let settings = theme.theme.settings?.first {
-                                            if settings.baseTheme == .night {
-                                                selectAccentColorImpl?(nil, PresentationThemeAccentColor(baseColor: .blue))
-                                            } else {
-                                                selectAccentColorImpl?(nil, nil)
-                                            }
+                                            selectAccentColorImpl?(nil, ZovgramThemePalette.defaultAccent(for: PresentationThemeReference.builtin(PresentationBuiltinThemeReference(baseTheme: settings.baseTheme))))
                                         } else {
                                             let previousThemeIndex = themes.prefix(upTo: currentThemeIndex).reversed().firstIndex(where: { $0.file != nil })
                                             let newTheme: PresentationThemeReference
@@ -900,11 +870,7 @@ public func themePickerController(context: AccountContext, focusOnItemTag: Theme
                                                     let theme = themes[themes.index(before: previousThemeIndex.base)]
                                                     selectThemeImpl?(nil, .cloud(PresentationCloudTheme(theme: theme, resolvedWallpaper: nil, creatorAccountId: theme.isCreator ? context.account.id : nil)), false)
                                                 } else {
-                                                    if settings.baseTheme == .night {
-                                                        selectAccentColorImpl?(nil, PresentationThemeAccentColor(baseColor: .blue))
-                                                    } else {
-                                                        selectAccentColorImpl?(nil, nil)
-                                                    }
+                                                    selectAccentColorImpl?(nil, ZovgramThemePalette.defaultAccent(for: PresentationThemeReference.builtin(PresentationBuiltinThemeReference(baseTheme: settings.baseTheme))))
                                                 }
                                             }
                                         }
@@ -934,10 +900,7 @@ public func themePickerController(context: AccountContext, focusOnItemTag: Theme
             let preferredBaseTheme: TelegramBaseTheme = .night
             
             let automaticTheme = settings.automaticThemeSwitchSetting.theme
-            var effectiveColors = settings.themeSpecificAccentColors[automaticTheme.index]
-            if automaticTheme == .builtin(.night) && effectiveColors == nil {
-                effectiveColors = PresentationThemeAccentColor(baseColor: .blue)
-            }
+            let effectiveColors = ZovgramThemePalette.effectiveAccent(settings.themeSpecificAccentColors[automaticTheme.index], for: automaticTheme)
             let themeSpecificWallpaper = (settings.themeSpecificChatWallpapers[coloredThemeIndex(reference: automaticTheme, accentColor: effectiveColors)] ?? settings.themeSpecificChatWallpapers[automaticTheme.index])
             
             let darkTheme = makePresentationTheme(mediaBox: context.sharedContext.accountManager.mediaBox, themeReference: automaticTheme, baseTheme: preferredBaseTheme, accentColor: effectiveColors?.color, bubbleColors: effectiveColors?.customBubbleColors ?? [], wallpaper: effectiveColors?.wallpaper, baseColor: effectiveColors?.baseColor, serviceBackgroundColor: defaultServiceBackgroundColor) ?? defaultPresentationTheme

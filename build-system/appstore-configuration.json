@@ -9,5 +9,8 @@
 	"app_specific_url_scheme": "zovgram",
 	"premium_iap_product_id": "org.telegram.telegramPremium.monthly",
 	"enable_siri": true,
-	"enable_icloud": true
+	"enable_icloud": true,
+	"proxy_host": "",
+	"proxy_port": 0,
+	"proxy_secret": ""
 }

@@ -563,6 +563,78 @@ public struct PresentationThemeAccentColor: EnginePostboxCoding, Equatable {
     }
 }
 
+public enum ZovgramThemePalette {
+    private static let values: [(UInt32, UInt32, UInt32)] = [
+        (0xd52b1e, 0xffe0d8, 0xfff3f1),
+        (0x0039a6, 0xd9e7ff, 0xb8d3ff),
+        (0xd4af37, 0xfff0b8, 0xffd76b),
+        (0x12141c, 0x353b4d, 0x1d2230),
+        (0xf4f6fa, 0xe1e6f0, 0xc9d3e5),
+        (0x7b1e1e, 0xf2c4c4, 0xe89b9b),
+        (0x184d47, 0xbce8df, 0x83d4c7),
+        (0x245501, 0xd8efb4, 0xb7df7d),
+        (0x5b2c6f, 0xe6c9ff, 0xc99bed),
+        (0x9a3412, 0xffd6a5, 0xffad80),
+        (0x075985, 0xbde8ff, 0x7dd3fc),
+        (0x9f1239, 0xffc4d6, 0xff9fba),
+        (0x365314, 0xe4f7b7, 0xc8e98c),
+        (0x713f12, 0xffe2a8, 0xfbbf65),
+        (0x312e81, 0xdcd8ff, 0xb9b3ff),
+        (0x155e75, 0xbcefff, 0x7ddff2),
+        (0x86198f, 0xf6c8ff, 0xe9a8f2),
+        (0x3f3f46, 0xe4e4e7, 0xc4c4cc),
+        (0x991b1b, 0xffc7c7, 0xff9494),
+        (0x1e40af, 0xc7d7ff, 0x91b4ff),
+        (0xa16207, 0xffedb0, 0xffd66b),
+        (0x166534, 0xc8f7d4, 0x8ce9a8),
+        (0x6b21a8, 0xe9d0ff, 0xd3a4ff),
+        (0xbe123c, 0xffc2d1, 0xff8fa9),
+        (0x0f766e, 0xb8f0e8, 0x7edbd0),
+        (0x1d4ed8, 0xc9d9ff, 0x91b4ff),
+        (0xc2410c, 0xffd5b8, 0xffaf7d),
+        (0x4d7c0f, 0xe4f5ae, 0xc4e67b),
+        (0x4338ca, 0xd9d5ff, 0xb5afff),
+        (0x0e7490, 0xc0f3ff, 0x82e3f6)
+    ]
+
+    public static let accents: [PresentationThemeAccentColor] = values.enumerated().map { offset, value in
+        PresentationThemeAccentColor(index: Int32(200 + offset), baseColor: .preset, accentColor: value.0, bubbleColors: [value.1, value.2])
+    }
+
+    public static func defaultAccent(for theme: PresentationThemeReference) -> PresentationThemeAccentColor? {
+        switch theme.generalThemeReference {
+        case .builtin(.dayClassic):
+            return self.accents[0]
+        case .builtin(.day):
+            return self.accents[1]
+        case .builtin(.night):
+            return self.accents[2]
+        case .builtin(.nightAccent):
+            return self.accents[0]
+        case .builtin(.neutral):
+            return self.accents[4]
+        case .builtin(.neutralNight):
+            return self.accents[3]
+        default:
+            return nil
+        }
+    }
+
+    public static func effectiveAccent(_ accent: PresentationThemeAccentColor?, for theme: PresentationThemeReference) -> PresentationThemeAccentColor? {
+        guard let accent else {
+            return self.defaultAccent(for: theme)
+        }
+        switch accent.baseColor {
+        case .custom, .theme:
+            return accent
+        case .preset:
+            return self.accents.contains(where: { $0.index == accent.index }) ? accent : self.defaultAccent(for: theme)
+        default:
+            return self.defaultAccent(for: theme)
+        }
+    }
+}
+
 public struct PresentationChatBubbleSettings: Codable, Equatable {
     public var mainRadius: Int32
     public var auxiliaryRadius: Int32

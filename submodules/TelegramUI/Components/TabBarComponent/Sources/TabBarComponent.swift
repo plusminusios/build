@@ -894,7 +894,7 @@ public final class TabBarComponent: Component {
         
         func update(component: TabBarComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             let innerInset: CGFloat = 4.0
-            let isSystemLayout = component.axis == .horizontal && !component.isCompact && component.usesSystemLayout
+            let isSystemLayout = component.axis == .horizontal && !component.isCompact && component.usesSystemLayout && component.liquidGlassEnabled
             let availableSize = CGSize(width: isSystemLayout ? availableSize.width : min(500.0, availableSize.width), height: availableSize.height)
 
             let previousComponent = self.component

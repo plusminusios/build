@@ -18,70 +18,45 @@
 	<dict>
 		<key>CFBundleAlternateIcons</key>
 		<dict>
-			<key>Black</key>
+			<key>ZVOriginal</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlackIcon</string>
-					<string>BlackNotificationIcon</string>
-				</array>
+				<array><string>ZVOriginalIcon</string><string>ZVOriginalNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>BlackClassic</key>
+			<key>ZVBlue</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlackClassicIcon</string>
-					<string>BlackClassicNotificationIcon</string>
-				</array>
+				<array><string>ZVBlueIcon</string><string>ZVBlueNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>BlackFilled</key>
+			<key>ZVRed</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlackFilledIcon</string>
-				</array>
+				<array><string>ZVRedIcon</string><string>ZVRedNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>Blue</key>
+			<key>ZVGold</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlueIcon</string>
-					<string>BlueNotificationIcon</string>
-				</array>
+				<array><string>ZVGoldIcon</string><string>ZVGoldNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>BlueClassic</key>
+			<key>ZVEmerald</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlueClassicIcon</string>
-					<string>BlueClassicNotificationIcon</string>
-				</array>
+				<array><string>ZVEmeraldIcon</string><string>ZVEmeraldNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>BlueFilled</key>
+			<key>ZVPurple</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlueFilledIcon</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<true/>
-			</dict>
-			<key>WhiteFilled</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>WhiteFilledIcon</string>
-				</array>
+				<array><string>ZVPurpleIcon</string><string>ZVPurpleNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
@@ -98,76 +73,45 @@
 	<dict>
 		<key>CFBundleAlternateIcons</key>
 		<dict>
-			<key>Black</key>
+			<key>ZVOriginal</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlackIconIpad</string>
-					<string>BlackIconLargeIpad</string>
-					<string>BlackNotificationIcon</string>
-				</array>
+				<array><string>ZVOriginalIcon</string><string>ZVOriginalIconIpad</string><string>ZVOriginalIconLargeIpad</string><string>ZVOriginalNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>BlackClassic</key>
+			<key>ZVBlue</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlackClassicIconIpad</string>
-					<string>BlackClassicIconLargeIpad</string>
-					<string>BlackClassicNotificationIcon</string>
-				</array>
+				<array><string>ZVBlueIcon</string><string>ZVBlueIconIpad</string><string>ZVBlueIconLargeIpad</string><string>ZVBlueNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>BlackFilled</key>
+			<key>ZVRed</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlackFilledIconIpad</string>
-					<string>BlackFilledIconLargeIpad</string>
-				</array>
+				<array><string>ZVRedIcon</string><string>ZVRedIconIpad</string><string>ZVRedIconLargeIpad</string><string>ZVRedNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>Blue</key>
+			<key>ZVGold</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlueIconIpad</string>
-					<string>BlueIconLargeIpad</string>
-					<string>BlueNotificationIcon</string>
-				</array>
+				<array><string>ZVGoldIcon</string><string>ZVGoldIconIpad</string><string>ZVGoldIconLargeIpad</string><string>ZVGoldNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>BlueClassic</key>
+			<key>ZVEmerald</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlueClassicIconIpad</string>
-					<string>BlueClassicIconLargeIpad</string>
-					<string>BlueClassicNotificationIcon</string>
-				</array>
+				<array><string>ZVEmeraldIcon</string><string>ZVEmeraldIconIpad</string><string>ZVEmeraldIconLargeIpad</string><string>ZVEmeraldNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>
-			<key>BlueFilled</key>
+			<key>ZVPurple</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
-				<array>
-					<string>BlueFilledIconIpad</string>
-					<string>BlueFilledIconLargeIpad</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<true/>
-			</dict>
-			<key>WhiteFilled</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>WhiteFilledIcon</string>
-				</array>
+				<array><string>ZVPurpleIcon</string><string>ZVPurpleIconIpad</string><string>ZVPurpleIconLargeIpad</string><string>ZVPurpleNotificationIcon</string></array>
 				<key>UIPrerenderedIcon</key>
 				<true/>
 			</dict>

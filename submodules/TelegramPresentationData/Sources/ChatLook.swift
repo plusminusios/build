@@ -213,7 +213,7 @@ public func resolveChatLook(_ inputs: ChatLookInputs, resources: ChatLookThemeRe
                 darkTheme = look.theme
                 darkWallpaper = look.wallpaper
 
-                var currentColors = themeSettings.themeSpecificAccentColors[themeSettings.theme.index]
+                var currentColors = ZovgramThemePalette.effectiveAccent(themeSettings.themeSpecificAccentColors[themeSettings.theme.index], for: themeSettings.theme)
                 if let colors = currentColors, colors.baseColor == .theme {
                     currentColors = nil
                 }
@@ -238,7 +238,7 @@ public func resolveChatLook(_ inputs: ChatLookInputs, resources: ChatLookThemeRe
                 lightWallpaper = look.wallpaper
 
                 let automaticTheme = themeSettings.automaticThemeSwitchSetting.theme
-                let effectiveColors = themeSettings.themeSpecificAccentColors[automaticTheme.index]
+                let effectiveColors = ZovgramThemePalette.effectiveAccent(themeSettings.themeSpecificAccentColors[automaticTheme.index], for: automaticTheme)
                 let themeSpecificWallpaper = (themeSettings.themeSpecificChatWallpapers[coloredThemeIndex(reference: automaticTheme, accentColor: effectiveColors)] ?? themeSettings.themeSpecificChatWallpapers[automaticTheme.index])
 
                 var preferredBaseTheme: TelegramBaseTheme?

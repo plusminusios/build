@@ -197,6 +197,18 @@ API_AVAILABLE(ios(10))
     return APP_CONFIG_IS_SIRI_ENABLED;
 }
 
+- (NSString *)proxyHost {
+    return @(APP_CONFIG_PROXY_HOST);
+}
+
+- (int32_t)proxyPort {
+    return (int32_t)APP_CONFIG_PROXY_PORT;
+}
+
+- (NSString *)proxySecret {
+    return @(APP_CONFIG_PROXY_SECRET);
+}
+
 + (NSString * _Nullable)bundleSeedId {
     NSDictionary *query = [NSDictionary dictionaryWithObjectsAndKeys:
        (__bridge NSString *)kSecClassGenericPassword, (__bridge NSString *)kSecClass,

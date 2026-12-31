@@ -61,25 +61,49 @@ jobs:
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          ZOVGRAM_PROXY_HOST: ${{ secrets.ZOVGRAM_PROXY_HOST }}
+          ZOVGRAM_PROXY_PORT: ${{ secrets.ZOVGRAM_PROXY_PORT }}
+          ZOVGRAM_PROXY_SECRET: ${{ secrets.ZOVGRAM_PROXY_SECRET }}
         run: |
           set -euo pipefail
-          API_ID="${TELEGRAM_API_ID:-0}"
-          API_HASH="${TELEGRAM_API_HASH:-00000000000000000000000000000000}"
-          cat > build-system/ci-configuration.json <<JSON
-          {
-            "bundle_id": "ru.zovgram.Zovgram",
-            "api_id": "${API_ID}",
-            "api_hash": "${API_HASH}",
-            "team_id": "0000000000",
-            "is_internal_build": "true",
-            "is_appstore_build": "false",
-            "appstore_id": "0",
-            "app_specific_url_scheme": "zovgram",
-            "premium_iap_product_id": "",
-            "enable_siri": false,
-            "enable_icloud": false
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          proxy_host = os.environ.get("ZOVGRAM_PROXY_HOST", "").strip()
+          proxy_port = os.environ.get("ZOVGRAM_PROXY_PORT", "").strip()
+          proxy_secret = os.environ.get("ZOVGRAM_PROXY_SECRET", "").strip()
+          proxy_values = (proxy_host, proxy_port, proxy_secret)
+          if any(proxy_values) and not all(proxy_values):
+              raise SystemExit("Configure ZOVGRAM_PROXY_HOST, ZOVGRAM_PROXY_PORT, and ZOVGRAM_PROXY_SECRET together")
+          if proxy_host:
+              if not re.fullmatch(r"[A-Za-z0-9.:%\[\]-]+", proxy_host):
+                  raise SystemExit("ZOVGRAM_PROXY_HOST contains unsupported characters")
+              if not re.fullmatch(r"[A-Za-z0-9+/_=-]+", proxy_secret):
+                  raise SystemExit("ZOVGRAM_PROXY_SECRET contains unsupported characters")
+              if not proxy_port.isdecimal() or not 1 <= int(proxy_port) <= 65535:
+                  raise SystemExit("ZOVGRAM_PROXY_PORT must be an integer from 1 to 65535")
+
+          configuration = {
+              "bundle_id": "ru.zovgram.Zovgram",
+              "api_id": os.environ.get("TELEGRAM_API_ID") or "0",
+              "api_hash": os.environ.get("TELEGRAM_API_HASH") or "00000000000000000000000000000000",
+              "team_id": "0000000000",
+              "is_internal_build": "true",
+              "is_appstore_build": "false",
+              "appstore_id": "0",
+              "app_specific_url_scheme": "zovgram",
+              "premium_iap_product_id": "",
+              "enable_siri": False,
+              "enable_icloud": False,
+              "proxy_host": proxy_host,
+              "proxy_port": int(proxy_port) if proxy_port else 0,
+              "proxy_secret": proxy_secret,
           }
-          JSON
+          Path("build-system/ci-configuration.json").write_text(json.dumps(configuration, indent=2) + "\n")
+          PY
 
       - name: Restore Bazel cache
         id: bazel-cache-restore

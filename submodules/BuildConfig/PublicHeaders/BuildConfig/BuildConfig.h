@@ -19,6 +19,9 @@
 @property (nonatomic, strong, readonly) NSString * _Nonnull appSpecificUrlScheme;
 @property (nonatomic, readonly) bool isICloudEnabled;
 @property (nonatomic, readonly) bool isSiriEnabled;
+@property (nonatomic, strong, readonly) NSString * _Nonnull proxyHost;
+@property (nonatomic, readonly) int32_t proxyPort;
+@property (nonatomic, strong, readonly) NSString * _Nonnull proxySecret;
 
 + (NSString * _Nullable)keychainAccessGroupForBaseAppBundleId:(NSString * _Nonnull)baseAppBundleId NS_SWIFT_NAME(keychainAccessGroup(baseAppBundleId:));
 

@@ -20,8 +20,21 @@ class BuildConfiguration:
         app_specific_url_scheme,
         premium_iap_product_id,
         enable_siri,
-        enable_icloud
+        enable_icloud,
+        proxy_host="",
+        proxy_port=0,
+        proxy_secret=""
     ):
+        proxy_values = (proxy_host, proxy_port, proxy_secret)
+        if any(proxy_values) and not all(proxy_values):
+            raise ValueError('proxy_host, proxy_port, and proxy_secret must be configured together')
+        if proxy_host and any(character not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:%-[]' for character in proxy_host):
+            raise ValueError('proxy_host contains unsupported characters')
+        if proxy_secret and any(character not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/_=-' for character in proxy_secret):
+            raise ValueError('proxy_secret contains unsupported characters')
+        if proxy_port and not 1 <= proxy_port <= 65535:
+            raise ValueError('proxy_port must be an integer from 1 to 65535')
+
         self.bundle_id = bundle_id
         self.api_id = api_id
         self.api_hash = api_hash
@@ -33,6 +46,9 @@ class BuildConfiguration:
         self.premium_iap_product_id = premium_iap_product_id
         self.enable_siri = enable_siri
         self.enable_icloud = enable_icloud
+        self.proxy_host = proxy_host
+        self.proxy_port = proxy_port
+        self.proxy_secret = proxy_secret
 
     def write_to_variables_file(self, bazel_path, use_xcode_managed_codesigning, aps_environment, path, has_widget_runtime_profile=False):
         string = ''
@@ -50,6 +66,9 @@ class BuildConfiguration:
         string += 'telegram_aps_environment = "{}"\n'.format(aps_environment)
         string += 'telegram_enable_siri = {}\n'.format(self.enable_siri)
         string += 'telegram_enable_icloud = {}\n'.format(self.enable_icloud)
+        string += 'telegram_proxy_host = {}\n'.format(json.dumps(self.proxy_host))
+        string += 'telegram_proxy_port = {}\n'.format(self.proxy_port)
+        string += 'telegram_proxy_secret = {}\n'.format(json.dumps(self.proxy_secret))
         string += 'telegram_enable_watch = True\n'
         # The message widget runtime extension is embedded only when its profile was found (Telegram/BUILD).
         string += 'telegram_has_widget_runtime_extension = {}\n'.format('True' if has_widget_runtime_profile else 'False')
@@ -93,7 +112,10 @@ def build_configuration_from_json(path):
             app_specific_url_scheme=configuration_dict['app_specific_url_scheme'],
             premium_iap_product_id=configuration_dict['premium_iap_product_id'],
             enable_siri=configuration_dict['enable_siri'],
-            enable_icloud=configuration_dict['enable_icloud']
+            enable_icloud=configuration_dict['enable_icloud'],
+            proxy_host=configuration_dict.get('proxy_host', ''),
+            proxy_port=int(configuration_dict.get('proxy_port', 0)),
+            proxy_secret=configuration_dict.get('proxy_secret', '')
         )
 
 

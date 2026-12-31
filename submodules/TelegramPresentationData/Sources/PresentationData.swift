@@ -424,7 +424,7 @@ public func currentPresentationDataAndSettings(accountManager: AccountManager<Te
             }
         }
         
-        let effectiveColors = themeSettings.themeSpecificAccentColors[effectiveTheme.index]
+        let effectiveColors = ZovgramThemePalette.effectiveAccent(themeSettings.themeSpecificAccentColors[effectiveTheme.index], for: effectiveTheme)
         let theme = makePresentationTheme(mediaBox: accountManager.mediaBox, themeReference: effectiveTheme, baseTheme: preferredBaseTheme, accentColor: effectiveColors?.colorFor(baseTheme: preferredBaseTheme ?? .day), bubbleColors: effectiveColors?.customBubbleColors ?? [], baseColor: effectiveColors?.baseColor) ?? defaultPresentationTheme
         
         var effectiveChatWallpaper: TelegramWallpaper = (themeSettings.themeSpecificChatWallpapers[coloredThemeIndex(reference: effectiveTheme, accentColor: effectiveColors)] ?? themeSettings.themeSpecificChatWallpapers[effectiveTheme.index]) ?? theme.chat.defaultWallpaper
@@ -784,7 +784,7 @@ public func updatedPresentationData(accountManager: AccountManager<TelegramAccou
             }
         }
         
-        var currentColors = themeSettings.themeSpecificAccentColors[themeSettings.theme.index]
+        var currentColors = ZovgramThemePalette.effectiveAccent(themeSettings.themeSpecificAccentColors[themeSettings.theme.index], for: themeSettings.theme)
         if let colors = currentColors, colors.baseColor == .theme {
             currentColors = nil
         }
@@ -815,11 +815,7 @@ public func updatedPresentationData(accountManager: AccountManager<TelegramAccou
                         var preferredBaseTheme: TelegramBaseTheme?
                         if autoNightModeTriggered {
                             let automaticTheme = themeSettings.automaticThemeSwitchSetting.theme
-                            effectiveColors = themeSettings.themeSpecificAccentColors[automaticTheme.index]
-                            
-                            if automaticTheme == .builtin(.night) && effectiveColors == nil {
-                                effectiveColors = PresentationThemeAccentColor(baseColor: .blue)
-                            }
+                            effectiveColors = ZovgramThemePalette.effectiveAccent(themeSettings.themeSpecificAccentColors[automaticTheme.index], for: automaticTheme)
                             
                             let themeSpecificWallpaper = (themeSettings.themeSpecificChatWallpapers[coloredThemeIndex(reference: automaticTheme, accentColor: effectiveColors)] ?? themeSettings.themeSpecificChatWallpapers[automaticTheme.index])
                             

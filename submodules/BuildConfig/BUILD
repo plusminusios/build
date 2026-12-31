@@ -10,6 +10,9 @@ load(
     "telegram_app_specific_url_scheme",
     "telegram_enable_icloud",
     "telegram_enable_siri",
+    "telegram_proxy_host",
+    "telegram_proxy_port",
+    "telegram_proxy_secret",
 )
 
 objc_library(
@@ -29,6 +32,9 @@ objc_library(
         "-DAPP_SPECIFIC_URL_SCHEME=\\\"{}\\\"".format(telegram_app_specific_url_scheme),
         "-DAPP_CONFIG_IS_ICLOUD_ENABLED={}".format("true" if telegram_enable_icloud else "false"),
         "-DAPP_CONFIG_IS_SIRI_ENABLED={}".format("true" if telegram_enable_siri else "false"),
+        "-DAPP_CONFIG_PROXY_HOST=\\\"{}\\\"".format(telegram_proxy_host),
+        "-DAPP_CONFIG_PROXY_PORT={}".format(telegram_proxy_port),
+        "-DAPP_CONFIG_PROXY_SECRET=\\\"{}\\\"".format(telegram_proxy_secret),
     ],
     hdrs = glob([
         "PublicHeaders/**/*.h",

@@ -591,7 +591,7 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
     
     let availableAppIcons: Signal<[PresentationAppIcon], NoError> = .single(appIcons)
     let currentAppIconName = ValuePromise<String?>()
-    currentAppIconName.set(currentAppIcon?.name ?? "Blue")
+    currentAppIconName.set(currentAppIcon?.name ?? "ZVOriginal")
     
     let cloudThemes = Promise<[TelegramTheme]>()
     let updatedCloudThemes = context.engine.themes.themes(accountManager: context.sharedContext.accountManager)
@@ -859,11 +859,7 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
                                 
                                 if isCurrent, let currentThemeIndex = themes.firstIndex(where: { $0.id == theme.theme.id }) {
                                     if let settings = theme.theme.settings?.first {
-                                        if settings.baseTheme == .night {
-                                            selectAccentColorImpl?(PresentationThemeAccentColor(baseColor: .blue))
-                                        } else {
-                                            selectAccentColorImpl?(nil)
-                                        }
+                                        selectAccentColorImpl?(ZovgramThemePalette.defaultAccent(for: PresentationThemeReference.builtin(PresentationBuiltinThemeReference(baseTheme: settings.baseTheme))))
                                     } else {
                                         let previousThemeIndex = themes.prefix(upTo: currentThemeIndex).reversed().firstIndex(where: { $0.file != nil })
                                         let newTheme: PresentationThemeReference
@@ -1114,11 +1110,7 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
                                                     let theme = themes[themes.index(before: previousThemeIndex.base)]
                                                     selectThemeImpl?(.cloud(PresentationCloudTheme(theme: theme, resolvedWallpaper: nil, creatorAccountId: theme.isCreator ? context.account.id : nil)))
                                                 } else {
-                                                    if settings.baseTheme == .night {
-                                                        selectAccentColorImpl?(PresentationThemeAccentColor(baseColor: .blue))
-                                                    } else {
-                                                        selectAccentColorImpl?(nil)
-                                                    }
+                                                    selectAccentColorImpl?(ZovgramThemePalette.defaultAccent(for: PresentationThemeReference.builtin(PresentationBuiltinThemeReference(baseTheme: settings.baseTheme))))
                                                 }
                                             }
                                         }

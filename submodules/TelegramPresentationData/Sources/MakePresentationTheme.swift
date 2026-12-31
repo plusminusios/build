@@ -205,11 +205,7 @@ public func makeBubblelessPresentationTheme(mediaBox: MediaBox, themeSettings: P
     }
     
     let storedColors = themeSettings.themeSpecificAccentColors[reference.index]
-    var colors = storedColors
-    // As with bubbles, Night at night without colours of its own takes Telegram's blue.
-    if autoNightModeTriggered && reference == .builtin(.night) && colors == nil {
-        colors = PresentationThemeAccentColor(baseColor: .blue)
-    }
+    var colors = ZovgramThemePalette.effectiveAccent(storedColors, for: reference)
     if let current = colors, current.baseColor == .theme {
         colors = nil
     }
