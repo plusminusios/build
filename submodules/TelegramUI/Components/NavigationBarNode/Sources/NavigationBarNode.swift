@@ -453,7 +453,6 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
             self.classicBackgroundView.backgroundColor = backdropColor
             transition.updateFrame(view: self.classicBackgroundView, frame: backgroundFrame)
         } else if !self.edgeEffectViewImpl.isHidden {
-
             let edgeEffectHeight: CGFloat = size.height + layout.additionalBackgroundHeight + 24.0
             let edgeEffectFrame = CGRect(origin: CGPoint(x: 0.0, y: -20.0), size: CGSize(width: size.width, height: 20.0 + edgeEffectHeight))
             transition.updatePosition(layer: self.edgeEffectViewImpl.layer, position: edgeEffectFrame.center)
@@ -574,7 +573,7 @@ public final class NavigationBarNode: ASDisplayNode, NavigationBar, NavigationBa
             return
         }
         let size = layout.size
-        let nominalHeight = NavigationBarNode.nominalHeight
+        let nominalHeight = self.usesClassicLayout ? 44.0 : NavigationBarNode.nominalHeight
 
         var leftTitleInset: CGFloat = layout.leftInset
         var rightTitleInset: CGFloat = layout.rightInset
